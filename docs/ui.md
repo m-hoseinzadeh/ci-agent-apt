@@ -281,7 +281,7 @@ Under each port you may also see:
   or build. It first **pulls the latest image** for each registry-backed service
   (on an air-gapped box a failed pull is ignored), then brings the stack up from
   that run's saved snapshot. The button is greyed out once that run's images are
-  pruned.
+  pruned. The new run shows the commit it redeploys.
 - **Recreate** (Deployments → Containers card) — rebuild the containers from the
   last successful run's snapshot using the project's **current env vars and
   config**. Use it to apply env, volume, resource-limit or GPU changes; a plain

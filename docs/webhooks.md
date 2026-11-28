@@ -93,7 +93,8 @@ it, and the project would keep running old code.
 
 So the agent remembers, for each project, the commit it is known to be up to
 date with: the commit of its last successful deploy, moved forward by every push
-that changed none of its watch paths. Then:
+that changed none of its watch paths. A redeploy, recreate or rollback counts
+as a deploy of the commit it brings back. Then:
 
 - the push changed a watched file → **deploy**;
 - the push changed no watched file, and it continues from that commit (its
@@ -319,6 +320,16 @@ something other than what runs now. Recreates of the current deploy are the
 same deploy, so they are skipped. Roll back twice and you are back where you
 started. To pick a run yourself, send `run`. The run must have succeeded, and
 its images must still be on the server.
+
+> **Keep the previous version.** Cleanup keeps the images of only the newest
+> successful runs: **Redeployable runs / project** on the **Settings** page,
+> default **1**. With 1, the deploy before the current one is usually gone, and
+> a rollback run fails with "one or more required images no longer exist". The
+> running version is not touched. Set it to **2** or more to be able to roll
+> back.
+
+The `commit_sha` of a recreate or rollback run is the commit it redeploys, so
+`status` always names the code that runs.
 
 ### Examples
 
