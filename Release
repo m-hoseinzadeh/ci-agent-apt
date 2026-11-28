@@ -1,21 +1,21 @@
 Architectures: amd64
-Date: Tue, 10 Nov 2026 14:47:40 +0000
+Date: Sat, 28 Nov 2026 16:24:47 +0000
 Label: ci-agent
 Origin: ci-agent
 Suite: stable
 MD5Sum:
- 646963a4cce4163abb0eb94ec02bb317             8080 Packages
- 5ca705785a63517ab5b9c8fe39e7b34c             1537 Packages.gz
- 4e471f36aab6b577a5249870595997d2              106 Release
+ 0095bf005978f4af57fa6340736cac15             8080 Packages
+ 94802cf6eb02543e0f6b3230a872c4ae             1544 Packages.gz
+ dffe94be5563a42e97ecad9d83ebf6c6              106 Release
 SHA1:
- 32f60c34d6f084aaf9a247939e617d3ff05ed47e             8080 Packages
- 2bed09c624f59b0c9c8859eb1344112e8a84a119             1537 Packages.gz
- 1fa73961869a95099f383023aac438c351846570              106 Release
+ ba19ff6530b89bbfab943c7f8b659c197466f22e             8080 Packages
+ e65738f6a3b400c535c31108fcfc5c48e8fd0a29             1544 Packages.gz
+ ed87d0b0c37403a044bdea89b1bd9bb980baa938              106 Release
 SHA256:
- b8cc24156d7ab60c365e5568f0d6de29c959b80bd76072d8442000bddf544c72             8080 Packages
- 1e51a98fabbf61a74ed11215462cf5c609c5343e651bec482c18f2ade1b65f06             1537 Packages.gz
- a054ea88a45b4f8c68745708d9065e1990ee5197b8704252bbfd935fc342a015              106 Release
+ 8bcd40945148f9e91defc194e4989b7ec9b0e08f6bd04c078487c67c173433f4             8080 Packages
+ 56ea0b96bf6dfe9656f502c58a959485dfd35a1d16ea3d4888fb5d144bc12213             1544 Packages.gz
+ 73a1d3a2f788be5aedc87c40ddece5ed9e1ebcda90deca5cfcc0d819e7fc40cf              106 Release
 SHA512:
- 7451b9bd7f034f8e1c1ebd9be64f0ee68c8dcb1846bcfdca2363e5464292f304dd955092b550cab30923f98b10acd3efc292d0aee5afb77173c68cd8270492a9             8080 Packages
- ff9558b48a28455f7b02d87a8dd1ea7b2e1e3d81e5b137e94dc6d46dd798b11158ba7f2c3424aa8c42417d6acd02e3ba82c072552037ac34be01d46ad53e6538             1537 Packages.gz
- 1ef3add6e2de10b4b1d430bf969df5580bdea20f60f449dc2fbbbaaace2ce0d830454c82857b108bb96fe9eb180c14f7dea2b842dc2ef3260bc32ba159774003              106 Release
+ b792d3da6f5e59559c2fb1c13442bc9ca585b9125a8165162a588f831d0584bd4de2c37c5204b7364c6009f517575ade276d530577a520310fb7be315137fab6             8080 Packages
+ f0a5cb41c8baf2c6c004c52dbab27ffffa804bbecd0d07730e52932aaf7083b763f2d9f46621bf65b6b9317b7e8ca0399e7fe06fe5a9f21269baa395611e1b11             1544 Packages.gz
+ 2a56c2d8606d4c00b7ab689a66e65ea2d5d1d6efe502ed88cb8e602f3ba29a50e0451971d320b184359b7805b7ee1aca2417ae77d33642d923d3d299350b51ab              106 Release

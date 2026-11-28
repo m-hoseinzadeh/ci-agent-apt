@@ -62,9 +62,9 @@ present, so a plain `curl` or script call is never filtered:
   file under one of them. This is for several projects built from one
   repository: a push to one service doesn't rebuild the others. The changed
   files come from the payload's `commits[].added`, `modified` and `removed`
-  (GitHub, GitLab and Gitea all send them). If the payload can't tell, the push
-  deploys: no commit list, a commit without file lists, or a list the git server
-  cut short (GitLab sends at most 20 commits).
+  (GitHub, GitLab and Gitea all send them). See
+  [Missed pushes](#missed-pushes) for what happens when a push was never
+  delivered, or the payload can't tell.
 
   One pattern per line, relative to the repository root:
 
@@ -79,7 +79,44 @@ present, so a plain `curl` or script call is never filtered:
   `**` matches any number of folders; `*` and `?` match within one name.
 
 A skipped hit still answers `202`, with `{"skipped": "<reason>"}`, and shows on
-the **Audit** page. The payload's `repository.*` URL is used only when the
+the **Audit** page.
+
+### Missed pushes
+
+The payload lists only the files of **this** push. That is not enough when the
+project missed an earlier push: the git server's delivery of it failed, or its
+deploy failed. A later push that doesn't touch the project's files would skip
+it, and the project would keep running old code.
+
+So the agent remembers, for each project, the commit it is known to be up to
+date with: the commit of its last successful deploy, moved forward by every push
+that changed none of its watch paths. Then:
+
+- the push changed a watched file → **deploy**;
+- the push changed no watched file, and it continues from that commit (its
+  `before` is that commit) → **skip**. This is the usual case, and needs no
+  extra work;
+- otherwise (a push is missing in between, or the payload can't tell: no commit
+  list, a commit without file lists, or a list the git server cut short;
+  GitLab sends at most 20 commits) → **check**. The agent fetches the two
+  commits from git (only the file lists, not the files) and compares them in
+  the background. If a watched file changed, it deploys; if not, it skips. If
+  the check itself fails (for example the git server can't be reached), it
+  deploys.
+
+The webhook answers a check with `202` and `{"checking": "comparing <old>..<new> for watched paths"}`.
+The result shows on the **Audit** page, for example
+`run 123 (watched path changed since 1a2b3c4d)` or
+`skipped (no watched path changed since 1a2b3c4d)`.
+
+> **What this means.** A lost webhook or a failed deploy is caught up by the
+> next push to the repository, even when that push only changes another
+> service.
+
+The same push is handled once per project. If it arrives again within 10
+minutes (the project's own webhook and the [repo webhook](#repo-webhook), or
+a git server retry), the answer is `{"skipped": "this push was already handled"}`.
+To deploy again right away, use **Run from git** or the [API](./api.md). The payload's `repository.*` URL is used only when the
 project has no repo configured — a push to a mirror never redirects which repo
 the project builds from. When it is used, the HTTPS form (`clone_url` /
 `git_http_url`) is preferred, and an SSH form (`git@host:owner/repo.git` or
@@ -105,6 +142,53 @@ curl 'https://ci.example.internal/hooks/my-app/<token>/git?branch=release'
 For a GET, pass `git_url`, `branch`, `commit` and/or `callback_url` as query parameters; each
 falls back to the project's configuration when omitted. A POST body always wins
 over a query parameter for the same field.
+
+## Repo webhook
+
+When several projects build from one repository, the git server would need one
+webhook per project, and sends every push once per project. A **repo webhook**
+is one URL for all of them:
+
+```
+GET|POST /hooks/_repo/<id>/<token>/git
+```
+
+To create it, open any of the projects, go to the **Deployments** tab, and click
+**Create repo webhook** in the **Webhooks** card. The card then shows the URL and
+lists the projects it covers: every project whose **Git URL** names the same
+repository. Different ways of writing the URL count as the same repository
+(`git@github.com:o/app.git` and `https://github.com/o/app` are the same). A project you add
+on that repository later is covered without changing anything on the git server.
+Archived projects are left out.
+
+Then, on the git server:
+
+1. Add a webhook with the repo webhook URL, content type `application/json`,
+   for push events.
+2. Remove the per-project `/git` webhooks of those projects. A push that
+   arrives through both is deployed once, but each extra delivery is one more
+   request that can fail.
+
+On each push, every covered project decides for itself, exactly as its own
+webhook would: its **branch** (pushes to other branches skip it), **Pause
+deploys**, and **watch paths** (with the [missed-push check](#missed-pushes)).
+The answer lists what each one did:
+
+```json
+{"projects": [
+  {"project": "wallet", "run_id": 812},
+  {"project": "notifications", "skipped": "no watched path changed"},
+  {"project": "proxy", "checking": "comparing 1a2b3c4d..9f8e7d6c for watched paths"}
+]}
+```
+
+The repo webhook takes **push payloads only**. A body with `git_url`, `branch`,
+`commit` or `callback_url` is refused with `422`: those choose what one project
+deploys, so send them to that project's own webhook. A call with no body (a
+plain `GET` or `curl`) deploys every covered project on its own branch.
+
+**Rotate token** and **Delete** are in the same card. Rotating changes the URL;
+deleting stops it. The projects' own webhook URLs keep working either way.
 
 ## ZIP endpoint
 
@@ -175,8 +259,8 @@ Limits and safety checks:
 
 | Code | Meaning |
 |---|---|
-| `202` | accepted; body `{"run_id": N}` — or `{"skipped": "<reason>"}` when the event/branch filter (or a deploy pause) dropped it |
-| `404` | unknown project, bad token, **or** archived project (all look the same on purpose) |
+| `202` | accepted; body `{"run_id": N}` — or `{"skipped": "<reason>"}` when the event/branch filter, watch paths, a repeated delivery or a deploy pause dropped it — or `{"checking": "<what>"}` when a [missed-push check](#missed-pushes) decides in the background. The [repo webhook](#repo-webhook) answers `{"projects": [...]}` with one of these per project |
+| `404` | unknown project or repo webhook, bad token, **or** archived project (all look the same on purpose) |
 | `413` | request body too large (the webhook body cap is 1 MiB; an uploaded ZIP may be up to `zip_max_bytes`) |
 | `422` | body present but unusable (bad JSON, missing `zip_url`, empty ZIP upload, no git URL anywhere, invalid `callback_url`); the body says why, and no run is started |
 | `500` | the agent could not queue the run; see the ci-agent log |
@@ -358,7 +442,9 @@ see [Delivery and retries](#delivery-and-retries)).
 
 > **Note.** A webhook that answers `{"skipped": …}` (filtered push, or deploys
 > paused) created **no run**, so no callback follows. Treat a `202` without
-> `run_id` as "not deployed".
+> `run_id` as "not deployed". After `{"checking": …}`, a run may still start
+> when the check finds a change; it reports like any webhook run (to the
+> `callback_url` sent with the call, else the project's Status callback URL).
 
 ### Common problems and fixes
 

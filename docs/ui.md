@@ -347,8 +347,13 @@ Under each port you may also see:
 - **Watch paths** (Settings) — one repository path per line. A git push then
   deploys this project only when it changed a file under one of them, so
   several projects can build from one repository. Blank = every push deploys.
-  Deploys you start from the panel or the API always run. See
+  Deploys you start from the panel or the API always run. A push that missed
+  an earlier one is checked against git, so nothing is skipped by mistake. See
   [Webhooks](./webhooks.md).
+- **Repo webhook** (Deployments → **Webhooks**) — one webhook URL for every
+  project that builds from this project's repository. **Create repo webhook**
+  makes it; the card then shows the URL, the projects it covers, and **Rotate
+  token** / **Delete**. See [Webhooks → Repo webhook](./webhooks.md).
 - **Status callback** (Settings) — **Status callback URL** and **Callback
   token**, saved with **Save callback**. The agent POSTs each status change of
   runs started by a webhook or the API to this URL, with the token in the
