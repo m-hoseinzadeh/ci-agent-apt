@@ -455,6 +455,21 @@ with 422 and no run is started. Any key level may send it. The
   ones stop working. The answer has the new URLs in `webhook_git` and
   `webhook_zip`. The `webhook_zip` URL also takes a ZIP file as the POST
   body (see [Webhooks](/docs/webhooks#upload-the-zip)).
+- `GET /api/v1/projects/{slug}/repo-webhook` — the [repo webhook](/docs/webhooks#repo-webhook)
+  of the project's repository. The answer has `repo` (the repository, like
+  `github.com/o/app`), `webhook_git` (the URL, or `null` when there is none)
+  and `projects` (the slugs of every unarchived project on that repository).
+  The URL deploys all of those projects, so this needs an admin key too.
+- `POST /api/v1/projects/{slug}/repo-webhook` — create the repo webhook. The
+  answer is 201 with the same fields. If the repository already has one, the
+  answer is 200 and the URL stays the same, so calling it again is safe.
+- `POST /api/v1/projects/{slug}/repo-webhook/rotate` — give the repo webhook a
+  new URL. The old one stops working. 404 when the repository has none.
+- `DELETE /api/v1/projects/{slug}/repo-webhook` — delete the repo webhook.
+  The answer has `webhook_git: null`. 404 when the repository has none.
+
+  Any project on the repository works as `{slug}`; they all share the one hook.
+  A project with no **Git URL** gets 422.
 - `GET /api/v1/audit` — the latest audit log entries (`?limit=100`).
 
 ### Domains

@@ -161,6 +161,9 @@ repository. Different ways of writing the URL count as the same repository
 on that repository later is covered without changing anything on the git server.
 Archived projects are left out.
 
+With an admin API key, `POST /api/v1/projects/{slug}/repo-webhook` does the
+same and answers with the URL (see [API](/docs/api#admin-endpoints-admin-level)).
+
 Then, on the git server:
 
 1. Add a webhook with the repo webhook URL, content type `application/json`,
