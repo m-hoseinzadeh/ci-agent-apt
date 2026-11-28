@@ -26,7 +26,9 @@ in git.
 The **Webhooks** card on the Deployments tab shows the webhook URLs for every
 mode. A sourceless project with no **Git URL** does not need them: a call to its
 `/git` webhook is answered with `422` and the message
-`no git_url in payload and project has none`.
+`no git_url in payload and project has none`. The
+[ops webhook](/docs/webhooks#ops-webhook) (restart, recreate, rollback, …)
+works the same in every mode.
 
 The conventions below describe **Compose** mode in full; Dockerfile and Image
 modes follow the same env/port/volume rules through the compose file the agent

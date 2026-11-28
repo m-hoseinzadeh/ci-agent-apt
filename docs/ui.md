@@ -156,8 +156,8 @@ You can duplicate a project with its settings.
 
 The copy gets the same env vars, volumes, service limits and proxy settings.
 Its host ports are changed to free ports, so it doesn't clash with the original.
-Domains and run history are **not** copied, and the copy gets its own new
-webhook token.
+Domains and run history are **not** copied. The copy gets its own new
+webhook token and ops webhook token, and the default ops webhook operations.
 
 ![screenshot: the Copy project dialog](TODO)
 
@@ -266,6 +266,12 @@ Under each port you may also see:
   button instead.
 - **Webhooks** (Deployments) — the project's **Git** and **Zip** webhook URLs,
   and a **Rotate token** button. See [Webhooks](./webhooks.md).
+- **Ops webhook** (Deployments → **Webhooks**) — one URL to restart, stop,
+  start, recreate or roll back the project from outside the server, with its
+  own token. Tick the operations it may run and click **Save operations**
+  (`status`, `restart`, `recreate` and `rollback` are on for a new project).
+  **Rotate token** changes only this URL. See
+  [Webhooks → Ops webhook](/docs/webhooks#ops-webhook).
 - **Run history** (Deployments) — each row shows the **run number** (counted per
   project from `#1`) and its trigger, the status, the commit message + short hash
   + committer, the start time and the duration. A failed run shows its error

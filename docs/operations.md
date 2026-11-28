@@ -101,6 +101,9 @@ is paused:
   `deploys_paused`, unless the request sends `"force": true` (see
   [API & AI agents](./api.md)).
 - Scheduled auto-redeploys (below) are skipped.
+- The [ops webhook](/docs/webhooks#ops-webhook)'s `recreate` and `rollback`
+  are refused with `409`, unless the call sends `force=true`. Its `restart`,
+  `stop` and `start` still work.
 - **Manual** deploys and **redeploys** from the panel still work.
 - The running stack stays up, and a **deploys paused** chip is shown.
 

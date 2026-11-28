@@ -29,6 +29,9 @@ immediately.
 > So treat the URL like an admin password: keep it private and rotate it if
 > it ever leaks.
 
+A third URL, the [ops webhook](#ops-webhook), restarts, recreates or rolls
+back the project instead of deploying new code. It has its own token.
+
 ## Git endpoint
 
 Body is optional JSON:
@@ -258,7 +261,125 @@ Limits and safety checks:
 > checks stop a caller from using the agent to reach services that listen
 > only on the server itself, or to fill the disk.
 
+## Ops webhook
+
+The ops webhook runs basic operations on a project from outside the server:
+restart it, recreate it, roll it back. Use it from a monitoring tool, a chat
+bot or a script, without giving that tool an API key.
+
+```
+POST    /hooks/<slug>/<ops-token>/ops/<operation>
+GET     /hooks/<slug>/<ops-token>/ops/status      (status is the only GET)
+```
+
+You find the URL on the project's **Deployments** tab, in the **Webhooks**
+card, under **Ops webhook**. It ends in `/restart`; put the operation you want
+in its place.
+
+> **What this means.** The ops URL has its **own token**, different from the
+> `/git` and `/zip` URLs. Whoever has a deploy URL cannot stop or roll back the
+> project, and whoever has the ops URL cannot deploy new code.
+
+### Operations
+
+| Operation | What it does | On by default |
+|---|---|---|
+| `status` | the containers and their state, the last run, the last successful run, runs still queued or running, and whether deploys are paused | yes |
+| `restart` | restart every container of the project | yes |
+| `stop` | stop every container. The site goes offline | **no** |
+| `start` | start the stopped containers again | no |
+| `recreate` | redeploy the last successful run, without a rebuild. Picks up env changes and replaces a broken container | yes |
+| `rollback` | redeploy the deploy **before** the current one | yes |
+| `cancel` | cancel every queued or running run of the project | no |
+| `pause-deploys` | [pause](#paused-and-archived-projects) the `/git` and `/zip` webhooks | no |
+| `resume-deploys` | let them deploy again | no |
+
+An operation that is turned off answers `403`. To change the list, tick the
+operations under **Ops webhook** and click **Save operations**. `stop` is off by
+default because one leaked URL could take the site down.
+
+Changes need a **POST**. A GET of anything but `status` answers `405`. Chat
+apps, mail scanners and link previews open every URL they see with a GET, and
+that must never restart your app.
+
+### Parameters
+
+Send them as JSON in the body or in the query string. The body wins when both
+are sent.
+
+| Parameter | Used by | Meaning |
+|---|---|---|
+| `service` | `restart`, `stop`, `start` | act on the containers of this compose service only, for example `web` |
+| `run` | `rollback`, `cancel` | a run number (the `#N` in the run list): roll back to that run, or cancel only that run |
+| `force` | `recreate`, `rollback` | `true` runs it even while deploys are paused |
+| `callback_url` | `recreate`, `rollback` | send that run's status reports here, as on the deploy webhooks (see [Per-run callback URL](#per-run-callback-url)) |
+
+**Which deploy does `rollback` pick?** The newest successful run that deployed
+something other than what runs now. Recreates of the current deploy are the
+same deploy, so they are skipped. Roll back twice and you are back where you
+started. To pick a run yourself, send `run`. The run must have succeeded, and
+its images must still be on the server.
+
+### Examples
+
+```bash
+OPS=https://ci.example.internal/hooks/my-app/<ops-token>/ops
+
+curl $OPS/status                                 # what is running?
+curl -X POST $OPS/restart                        # restart everything
+curl -X POST "$OPS/restart?service=worker"       # restart one service
+curl -X POST $OPS/rollback                       # back to the previous deploy
+curl -X POST $OPS/rollback -d '{"run": 41}'      # back to run #41
+curl -X POST $OPS/recreate -d '{"force": true}'  # even while deploys are paused
+```
+
+`status` answers:
+
+```json
+{
+  "project": "my-app",
+  "deploys_paused": false,
+  "containers": [{"name": "my-app-web-1", "service": "web", "state": "running"}],
+  "last_run": {"run_id": 812, "number": 42, "status": "success", "trigger": "webhook_git",
+               "commit_sha": "9f8e7d6c…", "queued_at": "…", "finished_at": "…"},
+  "last_success": {"run_id": 812, "number": 42, "…": "…"},
+  "active_runs": []
+}
+```
+
+When docker does not answer, `containers` is `null` and `containers_error`
+says so; the details are in the ci-agent log. The run fields are still filled
+in.
+
+### Ops responses
+
+| Code | Meaning |
+|---|---|
+| `200` | done. `restart`/`stop`/`start` answer `{"ok": true, "containers": [{"name", "service", "ok", "output"}]}`; `cancel` answers `{"cancelled": [42]}` (run numbers); `pause-deploys`/`resume-deploys` answer `{"deploys_paused": true}` |
+| `202` | `recreate`/`rollback` queued a run: `{"run_id": N, "from_run": M}`, where `M` is the run number it redeploys |
+| `400` | unknown operation |
+| `403` | the operation is turned off for this project |
+| `404` | unknown project, bad token, or archived project (all look the same on purpose) |
+| `405` | a GET of an operation that changes something; send a POST |
+| `413` | the body is over 64 KB |
+| `409` | nothing to act on: no containers yet, nothing deployed, no earlier deploy, or deploys paused without `force` |
+| `422` | a bad parameter (unknown `service`, a `run` that is not a number, bad JSON) |
+| `500` | a container operation failed (the body lists which one), or the agent could not do the work; see the ci-agent log |
+
+Every error after the token check has a JSON body: `{"error": "<reason>"}`.
+
+Every operation except `status` is written to the **audit log** as
+`webhook:ops:<slug>`. A refused operation (`403`) is logged too.
+
+**Rotate token** under **Ops webhook** gives it a new URL. The old one stops
+working at once, and the `/git` and `/zip` URLs do not change. With an admin
+API key, use `/api/v1/projects/{slug}/ops-webhook` (see
+[API](/docs/api#admin-endpoints-admin-level)).
+
 ## Responses
+
+These are the answers of the `/git`, `/zip` and repo webhooks. The ops webhook
+has [its own](#ops-responses).
 
 | Code | Meaning |
 |---|---|
@@ -289,7 +410,8 @@ run changes status.
 
 Only runs that a caller **requested and got a `run_id` for**:
 
-- runs started by the `/git` or `/zip` webhook URL, and
+- runs started by the `/git` or `/zip` webhook URL,
+- `recreate` and `rollback` runs started by the [ops webhook](#ops-webhook), and
 - runs started through the [API](./api.md) (deploy, redeploy, recreate, or
   create with `deploy: true`).
 
@@ -339,8 +461,9 @@ curl -X POST https://ci.example.internal/hooks/my-app/<token>/zip \
        "callback_url":"https://cd.example.internal/run-status/42"}'
 ```
 
-- Both webhooks take `callback_url`: the `/git` and `/zip` body, or a
-  `?callback_url=` query parameter. The body wins when both are sent.
+- The `/git` and `/zip` webhooks take `callback_url` (in the body, or a
+  `?callback_url=` query parameter), and so do the ops webhook's `recreate`
+  and `rollback`. The body wins when both are sent.
 - It must be an absolute `https://` URL of at most 2000 characters. The same
   hosts are blocked as for the project's URL (link-local, `0.0.0.0`, …).
 - An invalid `callback_url` (for example `http://…`, a relative path, an
@@ -349,7 +472,8 @@ curl -X POST https://ci.example.internal/hooks/my-app/<token>/zip \
 - The run reports to that URL **instead of** the project's Status callback
   URL. The reports, retries and order are the same as below.
 - The `X-CiAgent-Token` header is the **webhook token** — the `<token>` part
-  of the `/hooks/<slug>/<token>/…` URL that started the run. Your receiver
+  of the `/hooks/<slug>/<token>/…` URL that started the run. For an ops
+  webhook run, that is the ops token. Your receiver
   already knows it, so it can check the report against the webhook it called.
   Nothing new is shared. The project's Callback token is not used for these
   runs.
@@ -482,6 +606,9 @@ project. The running stack stays up. Then:
 
 - webhook calls answer `202` with `{"skipped": "deploys paused"}` and start
   no run;
+- the [ops webhook](#ops-webhook)'s `recreate` and `rollback` answer `409`,
+  unless you send `force=true`. Its `restart`, `stop` and `start` still work,
+  because they deploy nothing;
 - deploys from the admin panel still work;
 - API deploy, redeploy and recreate answer `409` with the code
   `deploys_paused`, unless you send `"force": true`.
@@ -489,7 +616,7 @@ project. The running stack stays up. Then:
 Click **Resume deploys** to let webhooks through again.
 
 **Archived.** A webhook call to an archived project answers `404`, the same
-as a wrong token. Click **Unarchive** on the **Settings** tab to turn the
+as a wrong token. This includes the ops webhook. Click **Unarchive** on the **Settings** tab to turn the
 webhook back on.
 
 See [Operations](./operations.md).

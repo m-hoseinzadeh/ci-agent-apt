@@ -97,6 +97,15 @@ admin can see the URL (on the project page, or through an admin API key). If it
 leaks, click **Rotate token** on the project's **Deployments** tab — the old
 URL stops working at once.
 
+The **ops webhook** (`/hooks/<slug>/<ops-token>/ops/<operation>`, see
+[Webhooks → Ops webhook](/docs/webhooks#ops-webhook)) has a separate token, so
+a leaked deploy URL cannot stop or roll back a project, and a leaked ops URL
+cannot deploy code. It can do only the operations ticked for it. `stop`,
+`start`, `cancel` and the deploy pause are off until an admin turns them on.
+Anything that changes the project needs a POST, so a link preview or crawler
+that opens the URL cannot restart it. It never returns logs, env values or the
+source URL. Rotate it apart from the deploy token.
+
 The **automation API** (`/api/*`) only accepts **API keys** created on the
 **API keys** page. It answers nothing until a key exists.
 
@@ -360,6 +369,7 @@ writes `/usr/bin`.
 |---|---|
 | Everyone was logged out | Normal after a service restart, server reboot or self-update — sessions live in memory. Log in again. |
 | A webhook URL leaked | Click **Rotate token** on the project's **Deployments** tab, then update the URL wherever you use it. |
+| An ops webhook URL leaked | Click **Rotate token** under **Ops webhook** in the same **Webhooks** card. The deploy URLs keep working. |
 | Lost every 2FA device and all backup codes | Run `sudo ci-agent reset-2fa`, then `sudo systemctl restart ci-agent`, and enroll again at the next login. |
 | A Host, Firewall or File Manager action fails with a `sudo` / "password is required" error | The sudo allowlist is missing or was rejected. Restart the service (it repairs the file on start), then check `journalctl -u ci-agent` for a `visudo` error. |
 | An API key leaked | Click **Revoke** next to it on the **API keys** page. It stops working on the next request. |

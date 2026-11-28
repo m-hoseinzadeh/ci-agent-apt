@@ -69,7 +69,7 @@ Each key has one level. A higher level can do everything a lower level can.
 |---|---|
 | `read` | See projects, runs, build logs, container logs, containers and health. |
 | `operator` | Everything in `read`, plus: create image-mode projects, edit projects, set resource limits and the auto-redeploy schedule, read and change environment variables, deploy, redeploy, cancel, recreate, start/stop/restart containers, pause deploys. Works with the source an admin set up; it **cannot** choose a git repository, zip URL, inline compose file or category. |
-| `admin` | Everything in `operator`, plus: choose git repositories, zip URLs, inline compose files and categories; archive and delete projects; run commands inside containers; manage domains, certificates, ports, default URLs, proxy tuning and volumes; read the audit log; rotate webhook tokens. |
+| `admin` | Everything in `operator`, plus: choose git repositories, zip URLs, inline compose files and categories; archive and delete projects; run commands inside containers; manage domains, certificates, ports, default URLs, proxy tuning and volumes; read the audit log; rotate webhook tokens; read and configure the ops webhook. |
 
 **Why operator keys can't choose the source:** a compose file or repository
 decides what runs, and a compose file can ask for a privileged container or
@@ -470,6 +470,18 @@ with 422 and no run is started. Any key level may send it. The
 
   Any project on the repository works as `{slug}`; they all share the one hook.
   A project with no **Git URL** gets 422.
+- `GET /api/v1/projects/{slug}/ops-webhook` — the project's
+  [ops webhook](/docs/webhooks#ops-webhook). The answer has `webhook_ops` (the
+  URL; add `/restart`, `/rollback` and so on), `ops` (the operations it
+  accepts) and `available` (every operation there is). The URL carries a
+  secret token, so this needs an admin key.
+- `PATCH /api/v1/projects/{slug}/ops-webhook` — set the operations it accepts,
+  for example `{"ops": ["status", "restart", "rollback"]}`. The list replaces
+  the old one; `[]` turns every operation off. An unknown name is a 422. The
+  answer has the same fields as the `GET`.
+- `POST /api/v1/projects/{slug}/ops-webhook/rotate` — give the ops webhook a
+  new token. The old ops URLs stop working; the `/git` and `/zip` URLs do not
+  change. The answer has the same fields as the `GET`.
 - `GET /api/v1/audit` — the latest audit log entries (`?limit=100`).
 
 ### Domains
@@ -684,6 +696,9 @@ as before:
 - A project's **webhook URL** is as powerful as an admin key for that project.
   Whoever has it can pass their own `git_url` or `zip_url` and deploy any code.
   Keep it as secret as an admin key, and rotate it if it leaks.
+- The **ops webhook URL** can do the operations ticked for it (restart,
+  rollback, …) and nothing else. It cannot deploy new code. Rotate it if it
+  leaks.
 - After 10 wrong keys in a minute, an address is blocked for a minute. All
   programs on the server itself share the address `127.0.0.1`, so one script
   with a wrong key can briefly block the others.

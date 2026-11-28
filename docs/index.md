@@ -40,7 +40,7 @@ nginx.
 - **[Installation](./install.md)** — get it running in five minutes.
 - **[Admin UI guide](./ui.md)** — a tour of every page in the panel.
 - **[Project conventions](./projects.md)** — what a deployable repo must look like.
-- **[Webhooks](./webhooks.md)** — trigger deployments from anywhere, and get each run's status sent back to your own URL.
+- **[Webhooks](./webhooks.md)** — trigger deployments from anywhere, restart or roll back a project with the ops webhook, and get each run's status sent back to your own URL.
 - **[API & AI agents](./api.md)** — API keys for scripts and AI agents.
 - **[Domains & TLS](./domains.md)** — multiple domains, nginx, certificates.
 - **[Reverse tunnel](./tunnel.md)** — serve a NAT'd box through a public one.
