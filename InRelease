@@ -2,39 +2,39 @@
 Hash: SHA512
 
 Architectures: amd64
-Date: Sat, 28 Nov 2026 17:31:23 +0000
+Date: Sat, 28 Nov 2026 17:59:35 +0000
 Label: ci-agent
 Origin: ci-agent
 Suite: stable
 MD5Sum:
- 51396783ac506191cd51a634a9999da8             8080 Packages
- 0fb9978a80198ffd894667e8c2e5a52b             1542 Packages.gz
- f802b869f21c03387bc4186c3e0ce600              106 Release
+ 2b5a01d871fe8b828c07f3c2c36efecd             8080 Packages
+ ae3df2053550f0e16faec180832c883b             1539 Packages.gz
+ 3a576623f14073463e0345414f6a348a              106 Release
 SHA1:
- e547a7a93858d31a0e8edbef8b7bf95311a4b7e7             8080 Packages
- 4b3c6adeada75f43ef39eebea8de451cc0a91dec             1542 Packages.gz
- 83f4ae7128ca3d186774bc7a425f803f339c8423              106 Release
+ 599763c4b6229c993fdbe02363b68b6fc83cd1a1             8080 Packages
+ 41812d0c14577fcebf8e8c795b59a848a5a72cbc             1539 Packages.gz
+ 5e9e72e7d33c339b5222da9fbdbab4bbdfe0f83b              106 Release
 SHA256:
- 824f99969baffa7f970f3b022c67f6dacf34ad954ebf098e8c8b05c7f81aa844             8080 Packages
- 404ea9a39b290599cc08554355632022dd818d9c30fcb80d74244f9954d0994b             1542 Packages.gz
- 07392f5af33a1f123fdda55da9ee9d3ce44b3aede525239b77612c736200c458              106 Release
+ 207026890b1708917afb83a73ed98cce136e979a5f93d7542b3180b9d84a7f65             8080 Packages
+ 48e6391e192b14c99611c8739c456e46c9b2d72ddbea509407dfcd40e6bad667             1539 Packages.gz
+ e1e17d4dd7082ea384e991d21aebecd18bf14a62c0c1590116013a6037ea501f              106 Release
 SHA512:
- 97edd4e413095372c2c5e1e57d430764dab191eebbb8533f7bb5702a3732094808e8da8fc2c95a4c08ccf2cdfaff5cc257519d850f19b3f932d7c5202fccaa7a             8080 Packages
- 9835758cccdf4aa16201193efb6e2c42e93c60e77bd579f5fb153b981a17c205b8ee9e98a1fa883102172dee46f382100e51d7015b82dc56e275d21ab1b52adc             1542 Packages.gz
- 8650690b212ef1529ebd54e24f2f5faf7090ad382f94a759cdb6358b3b570e7458eb2ad1c1ac6800742b076245459f1a09f2e3b0af35bc632206337e4ef92997              106 Release
+ ea5787518e4b20883012cd7d5e41e4523324330a088b4f6527a0feb8bcef01713a9141075379d8a1c5a2ad6ee67f35c51e853cbab01c915b528a71c682aef278             8080 Packages
+ 35a809d0f7cb662efc773e70729cf66e8f8d138b0ac012535af17c555cd87578e72c4ba01d7b3cbfb44f240fbbfb6d6aed26570c50be80ab7e0d71bc18450cab             1539 Packages.gz
+ f9938c5d93425c60861b27a91d34ff7d5d04b34ab93dcf2350eead29a3807710130cdd7ad3a8dd27ec1a8f6631a5ab0f563cb662534e8c4d3482fd82f6bd135d              106 Release
 -----BEGIN PGP SIGNATURE-----
 
-iQIzBAEBCgAdFiEEqA9zCc8mEz2+iOLsnFSJquhr8VkFAmsLD+sACgkQnFSJquhr
-8VlvOQ//SHtA8o2ZfSKkUyVY5kSeM2HugYTX2frDKCVflpTtLZJg9ZMVblDgxrQ0
-+ofpUQ62ebHcKQxMSycSlbw8qZ0yEk8DxVZHeTa4QTSp3qgQdd09MhBlf81pA5EN
-AEDk5n356YdKWwjkHGVsvGpklHUSziapsYUCUIPP6AbQcmtcgO44NM+1Yrr6THX3
-uxqh7I1pd3CGl0xxIY6UumGAZ1mt9wEMa5JbfUxra7uvcIzvG+3n3cmDDLY3ITh0
-XRvj8TZ/hoJUtKavvceE+p6VUKxiaRaXp+J1Xl2CRyjQjdVlurLlhwHHWkE3eCX9
-m0e0CwDFQoDHKigtvdkF79r2VPq+JPGAxSq/t0oLMAMc4cVWnbNPCPbuqgtK9wq4
-Gpe86mt8roruLnKw6hKx/IjlLt7TTR1NeqHqITE1iu0xC9NCHjJZjmBKDDyohDzR
-uPkOOqEXBuIqogr8O1VcImgFPf/IpNvY1gzAEyqb9X5GXgmZ2suTuOd3yg7wYFIQ
-oeaDYcXo/PRoIKO4YDdtZCw5KFj7cni/oxOh2h5XMRG4/eKLOSyQmMr0t/FY4jpR
-op2XkCTU3KO32wlfYWKRo8noXk91qIbhG63mJpzKvKgjFR8FnUCBvaCroGRC8m0O
-u3PvKoOhxC1AKTb2IRjsT7kjlDMWp2FePsOmZ0Vxlt2IYZuSkNc=
-=lrYl
+iQIzBAEBCgAdFiEEqA9zCc8mEz2+iOLsnFSJquhr8VkFAmsLFocACgkQnFSJquhr
+8VkSzA/8CzGTRoBX5vhbhFKuKMyMZ6xdcoDt0yyqd0l88kdE1xf3QkonyZ7w2ujX
+/5JtvQA/gB8x/mtQS3bkwZWzF4H/3lKhexuhcQaVwGYpsytal7IoyXh0k59QhPt6
+VE88g3GEQmXAZVwwj+g8VDGRvZ0ILdXA4UC+0KkSpAbmA206Lgi12VS7l6BUXniM
+vq3FRkCyqSCNcjAAFsXK2golp7DDvyRLN5qag6nxlnbU8dCtzRYjBkXCcbwRAJLN
+vA10vQHWKtiQVruKZCoVesWGeCHURllhSe2qK1HqYzygZmNgOW14TOJDdmM2DZim
+YPxhWIpCIukgIBB3WlwqX8ikFXoqyTHYiN4adUzMQybwaYTF1KimQ7LXg2MoDm+n
+9+xR6ntxB+O1NalpnKG7HFpcF+nyyACw7cvQ2/Om6KmnvCYo7QgyLKPTjpu0JhtH
+PI9OS2NCxSKFXDujAWynYl5u8Hfb3f1nVUG+ttggul6x67tMFE0P2arbgWm0nWAu
+m1Lcvy7nPYPfgCKrmc54B1mTyzstJoMdbzr48Xn4+XzrFZeh7Y1a+DKMTrBCyIMv
+PerPldTSHNLcaFatAAVsc+0WzHaxf5G67dGIzAjT/jf4DfTbbD3eHMxB/IE1iMjd
+TXxsNNL3vRv6aHUDOw9uA0wxV0bWp0uhBFrm+17NCyS+hQfxfBw=
+=pFyQ
 -----END PGP SIGNATURE-----
