@@ -2,39 +2,39 @@
 Hash: SHA512
 
 Architectures: amd64
-Date: Sun, 29 Nov 2026 09:45:40 +0000
+Date: Sun, 29 Nov 2026 09:52:34 +0000
 Label: ci-agent
 Origin: ci-agent
 Suite: stable
 MD5Sum:
- b3b25585dabbcb708d8755d868a9da97             8080 Packages
- 1dd81a87ed959a1b541273b21945ba18             1548 Packages.gz
- e167e6fc9bb96ab6e4cf258d9b75e599              106 Release
+ bb1e3aebc080691f68803849b038f2a9             8080 Packages
+ 720ae5b4147445e9246eecb0681ab35f             1544 Packages.gz
+ 0fd448bef4408f7ce1540995d7e4c13a              106 Release
 SHA1:
- 0129db458c1ec8895e74519d12358d637d6a6eec             8080 Packages
- e55f1dfb3b829461c7b40c52c4d2a98dd038a9da             1548 Packages.gz
- 527cc4439c82e2ea9c4b1978b1286198be85dd2a              106 Release
+ f5bff45ea4f3524c059bd8f5a14f716094af2bb9             8080 Packages
+ 62d9fefb509fbe8915a8d701b1bc434df59d95b1             1544 Packages.gz
+ 9a5e637116a6257196ac620535245b10beda8c09              106 Release
 SHA256:
- e99739b5ac8b01fb6275db8996b2ff74b1597c7fac8fc0cd8d84232de291ad46             8080 Packages
- 3c7ade5118d35d58cf4a08841e76f0ade508469ec59eba0913f8ee343b88bd9f             1548 Packages.gz
- 10880f32c9aac277d3644a93f1d804788772ae3230914b46349d7b3a92698094              106 Release
+ ff36a2514fc94ca47a3cdd38e97b0b541c5eae685f810599b5f5eb22164c9029             8080 Packages
+ 8b5b245984dc3751114f41fac3d8bfda3367f897845feba53b11e64fb4bed86e             1544 Packages.gz
+ ab7dd38604a383307ddc41709b02c64eaf74d0376b49a28c1998e67035e206bd              106 Release
 SHA512:
- 77bf8d856bc34c069b74eefcc4c2876899c41edc7d84dda58f7f314f03b06e666a6a5230be6c5db497ee41307a258b859c205e595c81f0d0241ae0a232d6d044             8080 Packages
- 363e7e32b45781854ecbef2852384fefdbbbdb602c54d48adcb645b666ed15cd7a7136b02e9a92c3ec5bef359f20b075ae5411d5f55e793f917462dd4d8f0b30             1548 Packages.gz
- 03eac4a02f66ad84139ddbb7ef7cb1d86fed6ba35d9fcbd211e984a15087a769b4d4871a335400a84f88015dd41b19bac8b3d0378cd45e573cb09181279bc125              106 Release
+ 10fd6cdefcb4759b3449247d4501dfd7cfa9ad874874b15207b5a7f47164d62d0ccbcd6ec0b19681ccc6e1c3bcd2d199b26a57636264229d010d5f45599f9692             8080 Packages
+ ebe84da4540d6c788935d22aca4c47960d5dabaa336290ce0da23c6cc36da85feebe3256a522dc125e0a68e68d00dd8e2aa77c8f986835be9ac85485257d0a7d             1544 Packages.gz
+ ae87d6b72531bab78e441f84f4c6cf89a7d1f311769ef6ffc8319c444899922f8fa5ca1e546ec9ee413240c2cc8f44aa9d2a071191f381e16fe98173ba982597              106 Release
 -----BEGIN PGP SIGNATURE-----
 
-iQIzBAEBCgAdFiEEqA9zCc8mEz2+iOLsnFSJquhr8VkFAmsL9EQACgkQnFSJquhr
-8VnTOw//faMaECsI5YaCWpg493EDcO0ptG16fAdnWzIC1gPG2hs7s4TWYBpQj4/L
-TpORLPdkG+pc20cJUIDO4yogPcr9e+tLYAWlgGoKUni9vBmxAN25Us4Kor+QQ7PT
-JEqklvtNvwKcXfoWw2RUnB2BBqjdwR80oc/w29ieuttyDDTAJhKu1H/aYGTrY87c
-HtXgWU7zwtcqT/mvSb5CB3un8XtvkHini5FKt4WQCFqB54VWfbSlp62sfs+5kfRZ
-s4GBxc2lI7fxir82pVYRUV6l9g43aym0LP7j6LyxyYuTueMoOXlfOVyuR1Lqt5Cd
-mWUZO+/iGiFYCDcetjkh4RrPzB1h/QY25lUzTTwondiDoKz2Rf1nFf+58oAZJV67
-4QyVqemLrbj1E8/mRF+FJWmPVioa0IfiP3aJ7bUjhniJxRubdyEeV+EXfw7kq06I
-0+YqCG7iNJ3om8w/QZvURIZUeFgmW3qgSAmc1ha9HrmT1ymrWoynnNOxGbPpbb0r
-6TvkEottOBkw08Ip+Tw0mRad9nbi5bga94Z283mPlPjOfM86aaCmSrk3buQwR+h9
-MKo/eOvFJt6RPRic30WYEaR05Y/bw2xGZly1nQj1kU/Ehocni13KPMlVWB5lx4Od
-iiWq9qbv3kq1DyLcFeObzjXGr7UnO03fM2ncKaHTJh4Ifp1XEuQ=
-=H5uq
+iQIzBAEBCgAdFiEEqA9zCc8mEz2+iOLsnFSJquhr8VkFAmsL9eIACgkQnFSJquhr
+8VlZ8BAAqeOuMQpuo4ERCrpoRBtMpa/jDCmdOC/nqGvdwcxT2ltFFuox1ksDB7+/
+BKs71OWfgtzpYjboyLt4MPnCS/M/ypaP6+rlHiY/SfsXGolMQzl3BtnZ0W4NIgRa
+lMCslUaL0VNqbLUOv5P4AmSIiMClcWQLC6SQO6nvGNtVFCQnl8PdghDb+wtZLrqR
+7vaNKu3fWPDcoZrPDnO5KCBJcFWc7U1z2roTGB+DOP9joFXOpzcmASS314wEdpRb
+k6PdIklHufbATcxXc8yWtUo1bpQUKphzLNNpyjOkstPipTUbKdO/PEICohg4410G
+tvO1VF+icrpqb2XecpF/TvY8vLwLBtDk82/sVSRhQD4IxY0ZZxajpSMi4PezJDXM
+fbFSSpwuVuKvXmvwDKsYrXFSNiH/gjDavu6qLPOo1cr1iy8brM8NDZ5mYamj8ujS
+CqKNuhFu1EMOTY23B18vZaU8q5MC2bXDouwZabfGCRICBZzFGGbJuDL2P6M9eFuO
+lCrf6HoFpwelULbaQIxKOZkqbmE+BZVfB49W63HpCZ0Q+dGGXRn1uUftdc79xdLl
+IZlR+dSf0s/FGTg8VpN2TeDvgXf8Jor3+dGzzT46oDxbUkQvLk5JbINigTePmySH
+San5+wnbdFjASxyN121wFq6RCBrbAfaDXfwQpNG3Szf472282e4=
+=kPKO
 -----END PGP SIGNATURE-----

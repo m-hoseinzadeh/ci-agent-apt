@@ -9,7 +9,8 @@ There is **one admin user**. Login is in two steps:
    (Google Authenticator, and any app that follows the same standard).
 
 After a successful login you get an HttpOnly `SameSite=Lax` session cookie
-(also flagged `Secure` when you reached the panel over HTTPS). Logins are
+(also flagged `Secure` when you reached the panel over HTTPS, including
+through a CDN that reaches the server over plain HTTP). Logins are
 rate-limited **per client IP** (5 tries a minute, with a global backstop of 50
 tries a minute). Every action that changes something is CSRF-protected and
 written to the audit log.
@@ -105,6 +106,15 @@ cannot deploy code. It can do only the operations ticked for it. `stop`,
 Anything that changes the project needs a POST, so a link preview or crawler
 that opens the URL cannot restart it. It never returns logs, env values or the
 source URL. Rotate it apart from the deploy token.
+
+A **repo webhook** (`/hooks/_repo/<id>/<token>/git`, see
+[Webhooks → Repo webhook](/docs/webhooks#repo-webhook)) has its own token too.
+Whoever has it can deploy **every** project on that repository, so guard it as
+closely as the deploy URLs. It cannot name what to build: a body with
+`git_url`, `branch`, `commit` or `callback_url` is refused with `422`. Only an
+admin can see it (on the **Deployments** tab, or with an admin API key). If it
+leaks, click **Rotate token** in the **Webhooks** card, or call
+`POST /api/v1/projects/{slug}/repo-webhook/rotate`.
 
 The **automation API** (`/api/*`) only accepts **API keys** created on the
 **API keys** page. It answers nothing until a key exists.

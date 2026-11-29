@@ -30,6 +30,10 @@ mode. A sourceless project with no **Git URL** does not need them: a call to its
 [ops webhook](/docs/webhooks#ops-webhook) (restart, recreate, rollback, …)
 works the same in every mode.
 
+When several projects build from one repository, the card also offers a
+**repo webhook**: one URL for the git server that deploys only the projects a
+push changed (see [Webhooks → Repo webhook](/docs/webhooks#repo-webhook)).
+
 The conventions below describe **Compose** mode in full; Dockerfile and Image
 modes follow the same env/port/volume rules through the compose file the agent
 synthesizes for them.
