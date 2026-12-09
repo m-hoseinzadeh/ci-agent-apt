@@ -657,6 +657,126 @@ working at once, and the `/git` and `/zip` URLs do not change. With an admin
 API key, use `/api/v1/projects/{slug}/ops-webhook` (see
 [API](/docs/api#admin-endpoints-admin-level)).
 
+## Template API
+
+A **template** lets another system create projects without an admin, for
+example a platform that adds a service to a server the way it would add a
+cloud function. The admin decides everything that matters once, on the
+**Templates** page; the system holding the template's **key** chooses only a
+slug and a label for each project.
+
+### What a template decides
+
+| Setting | What it does |
+|---|---|
+| **Domain suffix** | Each project gets **one** domain: the caller's label followed by the suffix. With `-origin.uat.example.com`, the label `people` gives `people-origin.uat.example.com`. |
+| **Category** | The projects' own [network](/docs/projects#categories--networking). They can't reach your other projects. `default` is not allowed. |
+| **Dockerfile path**, **Container port** | Projects are always built from a Dockerfile inside an uploaded ZIP, never from a compose file, a git repository or an image. |
+| **Health path** | [Zero-downtime deploys](/docs/operations#zero-downtime-deploys) are on for every project; the new container must answer here first. |
+| **CPU cap**, **Memory cap** | The caps of a new project. |
+| **Most CPUs**, **Most memory** | The ceiling: the ops webhook's [`limits`](#resource-limits-limits) can't go past it, and can't remove the cap. |
+| **Ops operations** | The operations ticked on each project's [ops webhook](#ops-webhook). |
+| **Template API and ops sources** | The addresses of the system that creates and runs the projects. The template API and every project's ops webhook answer `404` to anyone else. |
+| **Deploy webhook sources** | The addresses of the system that deploys code through each project's `/zip` webhook. |
+| **HTTPS only** | On by default: the key and the projects' tokens are refused over plain HTTP (see [HTTPS only](#https-only)). |
+| **ZIP URLs** | Off by default: the projects' `/zip` webhook takes [uploaded ZIPs](#upload-the-zip) only, so a deploy token can't make this server download from an address of the caller's choosing. |
+| **Most projects** | How many unarchived projects the template may have at once. |
+
+Every project a template creates also has:
+
+- its ports published on **127.0.0.1 only**, so the app is reachable through
+  nginx alone (other projects' ports are open on every interface, see
+  [Web exposure](/docs/projects#web-exposure));
+- no default subdomain or apex path;
+- [header-only](#header-only) webhooks;
+- **HTTPS** on its domain at once, when a certificate already covers it.
+
+A template **never requests certificates**. Issue one wildcard certificate for
+the zone (for `-origin.uat.example.com`, a wildcard for `uat.example.com`) on
+the **Certificates** page, through a DNS provider so it renews itself. Every
+project then gets HTTPS without touching Let's Encrypt's rate limits. Point a
+wildcard DNS record for the zone at this server too, or let the other system
+create each record.
+
+Changes to a template apply to the projects it creates from then on. Its
+existing projects keep the settings they were created with, except the
+ceiling and **ZIP URLs**, which always apply. On a project page, a
+template's project says **Created … by the template** with a link.
+
+### The key
+
+On the template's page, click **Create key**. The key is shown **once**; ci-agent
+keeps only a hash of it. **Replace key** makes a new one, and the old one
+stops at once; **Revoke key** stops the template API, while its projects keep
+running. The page shows when and from where the key was last used.
+
+The key goes in the `X-CiAgent-Token` header, never in a URL. An unknown
+template, a caller outside the source list, and a missing or wrong key all
+answer `404`. A right key over plain HTTP answers `403` when the template is
+HTTPS only.
+
+Treat the key like an admin password for these projects: whoever has it can
+run code in new containers on this server, within the template's limits. It
+can't reach the host, your other projects or their networks, choose a
+domain outside the suffix, or change anything an admin set.
+
+### Endpoints
+
+All under `https://<admin domain>/hooks/_template/<name>`:
+
+| Request | What it does |
+|---|---|
+| `GET /hooks/_template/<name>` | the template's rules and its projects |
+| `GET /hooks/_template/<name>/projects` | its projects, archived ones included |
+| `POST /hooks/_template/<name>/projects` | create a project: `{"slug": "people", "label": "people"}`, optionally `"name"` |
+| `GET /hooks/_template/<name>/projects/<slug>` | one of its projects |
+| `POST /hooks/_template/<name>/projects/<slug>/archive` | archive one of its projects |
+
+```sh
+curl -X POST -H "X-CiAgent-Token: $TEMPLATE_KEY" \
+  -H 'content-type: application/json' -d '{"slug":"people","label":"people"}' \
+  https://ci.example.com/hooks/_template/autocloud-uat/projects
+```
+
+```json
+{"project": {
+  "slug": "people",
+  "name": "people",
+  "archived": false,
+  "domain": "people-origin.uat.example.com",
+  "https": true,
+  "token_header": "X-CiAgent-Token",
+  "webhook_zip": "https://ci.example.com/hooks/people/zip",
+  "deploy_token": "…",
+  "webhook_ops": "https://ci.example.com/hooks/people/ops",
+  "ops_token": "…"
+}}
+```
+
+Hand `deploy_token` to the system that deploys code (it uploads each ZIP to
+`webhook_zip`), and keep `ops_token` for the ops webhook. Both go in the
+`X-CiAgent-Token` header. The project has no code yet; its first ZIP deploys it.
+
+A create is refused with:
+
+- `422` for a slug or label that isn't valid (a label is one DNS label:
+  lowercase letters, digits and dashes), or any field other than `slug`,
+  `label` and `name`;
+- `409` when the slug is taken, the domain is already served (by any project,
+  including through a wildcard domain or a default subdomain), or the template
+  is at its **Most projects**.
+
+The admin gets an email for every project a template creates (when email
+alerts are set up under **Settings**), and the audit log names the template.
+
+**Archive** stops and removes the project's containers, deletes its domain
+(so its site goes offline and the name is free again) and turns its webhooks
+off. Its images and data stay, so an admin can unarchive or delete it. A
+running deploy makes it answer `409`. Only an admin can delete a project.
+
+A template's key can't see or change any project it didn't create: those
+answer `404`, like a project that doesn't exist.
+
 ## Responses
 
 These are the answers of the `/git`, `/zip` and repo webhooks. The ops webhook

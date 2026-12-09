@@ -305,6 +305,30 @@ in the global nginx snippet on the **Host** page (`set_real_ip_from` and
 `real_ip_header X-Forwarded-For`). Both work together: the agent then sees
 the caller's address straight from nginx.
 
+## Templates
+
+A [template](/docs/webhooks#template-api) key creates projects without an
+admin, so it is held to tighter rules than any other token:
+
+- It can create only Dockerfile projects built from an uploaded ZIP, in the
+  template's own category (network), with the template's caps, ops
+  operations, source lists and HTTPS only. A body with any other field (a
+  volume, an image, a port) is refused.
+- Each project gets exactly one domain, `<label><suffix>`, and never one that
+  any project already serves (including through a wildcard domain or a default
+  subdomain). It never requests certificates.
+- Its projects publish their ports on 127.0.0.1 only, and their webhooks take
+  tokens in a header only.
+- It can list and archive only the projects it created, and never delete one.
+- The key is stored as a hash, shown once, and checked against the template's
+  source list and HTTPS only before anything else. Every project it creates
+  is audited and emailed to the admin.
+
+What a leaked template key can still do: run code of the attacker's choice in
+new containers on this server (up to **Most projects**, within the caps), on
+names under the template's suffix with a valid certificate. Revoke the key
+(Templates page) and archive what it created.
+
 ## Accepted trade-offs (by design)
 
 - The agent's user is in the `docker` group, which is root-equivalent on

@@ -801,6 +801,25 @@ revoked or expired key can then be **deleted**.
 **Connect an AI agent** shows the same prompt with placeholders. **What each
 level can do** lists every API endpoint and the level it needs.
 
+## Templates `/templates`
+
+Templates let another system create projects without an admin (see
+[Webhooks → Template API](/docs/webhooks#template-api)). The page lists each
+template with its domain pattern, category, how many projects it has out of
+its most, and whether it has a key. **New template** creates one: fill in the
+form and click **Create template**.
+
+A template's own page has:
+
+- **Key** — **Create key** shows the key once; **Replace key** makes a new one
+  (the old one stops at once); **Revoke key** stops the template API. The card
+  shows the template API address and when the key was last used.
+- **Projects** — the projects it created, with their domains; archived ones
+  are marked.
+- **Rules** — the same form as **New template**. Click **Save**. Changes apply
+  to projects it creates from then on.
+- **Delete** — only when it has no projects left.
+
 ## Maintenance `/maintenance`
 
 - **System & versions** — CI Agent version + uptime, OS/kernel, and the

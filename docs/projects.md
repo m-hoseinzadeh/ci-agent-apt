@@ -258,7 +258,9 @@ covers:
 
 These are written as `host:container` (for example `8101:80`), not
 `127.0.0.1:8101:80`. So other machines can reach the app on that port directly,
-not only through nginx. If your compose file already publishes a port, the agent
+not only through nginx. Projects created by a
+[template](/docs/webhooks#template-api) are the exception: their ports are
+written as `127.0.0.1:<port>:<container port>`. If your compose file already publishes a port, the agent
 does not add it a second time — so a loopback mapping you write yourself wins.
 
 To keep such a port private, block it **in front of** the server (a network or
