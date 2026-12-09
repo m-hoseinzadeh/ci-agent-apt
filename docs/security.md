@@ -107,6 +107,11 @@ Anything that changes the project needs a POST, so a link preview or crawler
 that opens the URL cannot restart it. It never returns logs, env values or the
 source URL. Rotate it apart from the deploy token.
 
+With `rotate` on (off by default), the caller can replace the ops token
+itself. Only the current token can do that; the token it replaced keeps
+working for 10 minutes so the caller can switch over, and an admin's
+**Rotate token** ends that at once.
+
 Its `env` and `limits` operations are off by default too. `env` changes the
 app's environment, which is close to controlling the app: a caller can point
 a connection string elsewhere, or set a proxy the app then sends its own

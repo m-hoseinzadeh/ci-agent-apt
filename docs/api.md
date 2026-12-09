@@ -518,8 +518,12 @@ with 422 and no run is started. Any key level may send it. The
   the old one; `[]` turns every operation off. An unknown name is a 422. The
   answer has the same fields as the `GET`.
 - `POST /api/v1/projects/{slug}/ops-webhook/rotate` — give the ops webhook a
-  new token. The old ops URLs stop working; the `/git` and `/zip` URLs do not
-  change. The answer has the same fields as the `GET`.
+  new token. The old ops URLs stop working at once, as does a token the
+  caller's own [`rotate`](/docs/webhooks#rotate-the-token-rotate) replaced
+  less than 10 minutes ago; the `/git` and `/zip` URLs do not change. The
+  answer has the same fields as the `GET`, which include
+  `previous_valid_until`: when a token replaced by `rotate` stops working
+  (`null` when none still works).
 - `GET /api/v1/audit` — the latest audit log entries (`?limit=100`).
 
 ### Domains

@@ -280,7 +280,10 @@ Under each port you may also see:
   own token. Tick the operations it may run and click **Save operations**
   (`status`, `restart`, `recreate` and `rollback` are on for a new project).
   `env` and `limits` (off by default) let a system outside set the app's
-  environment and resource caps. **Rotate token** changes only this URL. See
+  environment and resource caps. `rotate` (off by default) lets that system
+  replace the ops token itself; while the token it replaced still works (10
+  minutes), the card says until when. **Rotate token** changes only this URL,
+  and ends those 10 minutes at once. See
   [Webhooks → Ops webhook](/docs/webhooks#ops-webhook).
 - **Run history** (Deployments) — each row shows the **run number** (counted per
   project from `#1`) and its trigger, the status, the commit message + short hash

@@ -386,6 +386,7 @@ in its place.
 | `resume-deploys` | let them deploy again | no |
 | `env` | set the app's environment variables, then recreate. Image and Dockerfile projects only. See [below](#set-the-apps-environment-env) | no |
 | `limits` | set a service's CPU and memory caps, then recreate. See [below](#resource-limits-limits) | no |
+| `rotate` | give the ops webhook a new token and answer it; the old one keeps working 10 more minutes. See [below](#rotate-the-token-rotate) | no |
 
 An operation that is turned off answers `403`. To change the list, tick the
 operations under **Ops webhook** and click **Save operations**. `stop` is off by
@@ -495,6 +496,48 @@ removes that cap. Name the `service` when the project has more than one. GPU
 access stays an admin setting. When the caps changed, the agent recreates the
 containers and answers `202` with `{"limit": {…}, "run_id": N}`; otherwise
 `200` with `"run_id": null`. Works in every mode.
+
+### Rotate the token (`rotate`)
+
+A system that calls the ops webhook can replace its token itself, for
+example on a schedule, without an admin. Turn `rotate` on, then send:
+
+```sh
+curl -X POST -H "X-CiAgent-Token: $OPS_TOKEN" \
+  https://ci.example.com/hooks/my-app/ops/rotate
+```
+
+```json
+{
+  "ok": true,
+  "op": "rotate",
+  "ops_token": "the-new-token",
+  "token_header": "X-CiAgent-Token",
+  "webhook_ops": "https://ci.example.com/hooks/my-app/ops",
+  "webhook_ops_url_form": "https://ci.example.com/hooks/my-app/the-new-token/ops",
+  "previous_valid_until": "2026-12-09T10:40:00Z",
+  "previous_valid_secs": 600
+}
+```
+
+- Store `ops_token` and use it from now on. The old token keeps working
+  until `previous_valid_until` (10 minutes), so calls already on their way,
+  or from a second copy of your system, still get through.
+  `webhook_ops_url_form` is `null` when the project is
+  [header only](#header-only).
+- Only the **current** token can rotate. The old one, during its 10 minutes,
+  can run the other operations, but `rotate` with it answers `409`. So a
+  token that leaked can't be used to get a new one after you rotated.
+- Rotating again starts a new 10 minutes for the token just replaced; the
+  one before it stops at once.
+- **Rotate token** on the project page, or the
+  [API](/docs/api#admin-endpoints-admin-level), ends the 10 minutes too:
+  only the new token works. Use it when a token leaked.
+- The answer holds the new token, so call `rotate` over HTTPS (see
+  [HTTPS only](#https-only)). It is never cached (`Cache-Control: no-store`)
+  and never written to the audit log; the log says only that the token was
+  rotated.
+- The `/git` and `/zip` token does not change.
 
 ### Examples
 
