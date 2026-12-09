@@ -277,7 +277,11 @@ queued `run`. A compose or dockerfile project needs a `git_url` to use
   0–168; `0` = off), `stop_grace_secs` (seconds a container gets between
   `SIGTERM` and `SIGKILL` when it is stopped, restarted or replaced, 0–900;
   `0` = Docker's default of 10; applies on the next deploy or recreate, and to
-  restart and stop at once). `git_url`,
+  restart and stop at once), `zero_downtime` (`true` or `false`: start the
+  new container and move the traffic to it before the old one stops; see
+  [Operations → Zero-downtime deploys](/docs/operations#zero-downtime-deploys))
+  and `health_path` (the path the new container must answer `2xx` on, such
+  as `/healthcheck`; `""` = any answer below 500). `git_url`,
   `compose_inline`, `category`, the two `status_callback_*` fields and
   `catch_all` need an admin key. Ports change with the
   [port endpoints](#ports), resource limits with the

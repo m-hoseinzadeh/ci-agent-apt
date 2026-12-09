@@ -324,6 +324,11 @@ Under each port you may also see:
   container gets after `SIGTERM` before it is killed when it is stopped,
   restarted or replaced (blank = Docker's 10 seconds, at most 900); see
   [Operations](/docs/operations#deploys-health-gate-rollback).
+  **Zero-downtime deploys** and **Health check path** make deploys and
+  recreates start the new container, and move the traffic to it, before the
+  old one stops (Image and Dockerfile projects); see
+  [Operations](/docs/operations#zero-downtime-deploys). While a stand-in
+  container serves, a line under them says so.
 - **Volumes** (Settings, every mode) — attach storage to a container. Pick a
   type — a **Named volume** (Docker-managed, survives redeploys) or a **Host
   path** (a bind mount to an absolute path on the server) — then give the

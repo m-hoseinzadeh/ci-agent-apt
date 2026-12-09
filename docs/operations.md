@@ -54,8 +54,67 @@ seconds. Set **Stop grace period (s)** in the **Resource limits** card on the
 every service on the next deploy or recreate, and to **Restart** and **Stop**
 right away.
 
-The brief stop-start window of the `recreate` strategy is an accepted
-trade-off on small servers.
+By default a deploy replaces the running container in place, so the app is
+down for the moment between the old container stopping and the new one
+starting. Image and Dockerfile projects can avoid that with zero-downtime
+deploys (below).
+
+## Zero-downtime deploys
+
+Turn on **Zero-downtime deploys** in the **Resource limits** card on the
+**Settings** tab (or `zero_downtime` through the API). Then every deploy,
+redeploy and recreate of the project, including env and limits changes and
+the auto-redeploy schedule, works like this:
+
+1. **Stand-in.** The agent starts the new container next to the running one,
+   as a compose project of its own (`<slug>--standby`). It has exactly the new
+   container's settings (image, env, caps, volumes, networks), but it
+   publishes the HTTP port's container port only on a free port of
+   `127.0.0.1`. The running container keeps serving.
+2. **Health check.** The agent waits up to `deploy_healthcheck_secs` for the
+   stand-in: first for its Docker health check, when the image has one, then
+   for an HTTP answer on its port. With a **Health check path** (for example
+   `/healthcheck`), `GET` on it must answer `2xx`; without one, any answer
+   below `500` on `/` will do. The request carries the project's first
+   domain as `Host`. If the stand-in never gets there, it is removed, the run
+   fails, and **the running container was never touched**.
+3. **Switch.** nginx sends the HTTP port's traffic to the stand-in: every
+   domain, path route and catch-all of the primary port. A request already
+   on its way to the old container finishes there.
+4. **Replace.** The app's own container is replaced as usual. The old one
+   gets `SIGTERM` and the stop grace period to finish its work. The agent
+   waits for the new one: the health gate, then the same HTTP check on the
+   HTTP port.
+5. **Switch back.** nginx sends the traffic to the app's own container again,
+   and two seconds later the stand-in gets `SIGTERM` and the same grace
+   period.
+
+If step 4 fails, the auto-rollback puts the previous version back, and the
+traffic returns to the app's own container once it answers. While it does
+not answer, the stand-in (which passed its health check) keeps serving, the
+**Settings** tab says so, and the next successful deploy hands the traffic
+back. A stand-in that served when the server restarted is not started again:
+on boot the agent points nginx back at the app's own container.
+
+**What it needs.** An Image or Dockerfile project with an HTTP port that
+nginx routes to (a domain, a path route or the catch-all). Without a route
+there is nothing to switch, so the run says so in its log and replaces the
+container in place. The same happens on a first deploy, when nothing is
+running yet. In an Image or Dockerfile project, the ops webhook's `restart`
+becomes a recreate, so a new container takes over before the running one
+stops (it also picks up saved env changes that are not running yet).
+
+**What to know before turning it on.**
+
+- For a few seconds two copies of the app run, each with the full memory and
+  CPU caps, and **both mount the same volumes**. Don't turn it on for a
+  database or anything else that must have its data to itself.
+- Only the HTTP port's traffic through nginx is switched. Extra ports, direct
+  connections to the host port, and other projects calling the app by its
+  container hostname still see the brief restart.
+- A deploy starts one more container, so it takes a little longer.
+- The Containers card, logs and terminal show the app's own container, not
+  the stand-in.
 
 > **Note:** "rolling back" here means putting the previous working version
 > back, automatically, so a bad deploy doesn't leave your app down. A

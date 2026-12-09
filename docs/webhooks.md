@@ -340,7 +340,7 @@ in its place.
 | Operation | What it does | On by default |
 |---|---|---|
 | `status` | the containers and their state, the last run, the last successful run, runs still queued or running, whether deploys are paused, whether the containers run the saved env, and the resource limits | yes |
-| `restart` | restart every container of the project | yes |
+| `restart` | restart every container of the project. With [zero-downtime deploys](/docs/operations#zero-downtime-deploys) on, it is a `recreate` instead (answered like one, `202` with a `run_id`), so a new container takes over before the running one stops | yes |
 | `stop` | stop every container. The site goes offline | **no** |
 | `start` | start the stopped containers again | no |
 | `recreate` | redeploy the last successful run, without a rebuild. Picks up env changes and replaces a broken container | yes |
@@ -487,7 +487,9 @@ curl -X POST $OPS/recreate -d '{"force": true}'  # even while deploys are paused
   "env_revision": 7,
   "running_env_revision": 7,
   "env_pending": false,
-  "limits": [{"service": "web", "cpus": 0.5, "memory_mb": 1024, "gpu": false}]
+  "limits": [{"service": "web", "cpus": 0.5, "memory_mb": 1024, "gpu": false}],
+  "zero_downtime": false,
+  "standby_serving": false
 }
 ```
 
@@ -502,6 +504,11 @@ curl -X POST $OPS/recreate -d '{"force": true}'  # even while deploys are paused
   deployed by this version of the agent succeeds.
 - `limits` lists each service's CPU (cores) and memory (MB) caps as saved;
   `null` means no cap. They apply on the next deploy or recreate.
+- `zero_downtime` says whether the project's deploys start the new container
+  before the old one stops (see
+  [Operations → Zero-downtime deploys](/docs/operations#zero-downtime-deploys)).
+  `standby_serving` is `true` while a stand-in container takes the traffic:
+  during such a deploy, or after one whose new container failed.
 
 `status` never shows env names or values.
 
@@ -514,7 +521,7 @@ in.
 | Code | Meaning |
 |---|---|
 | `200` | done. `restart`/`stop`/`start` answer `{"ok": true, "containers": [{"name", "service", "ok", "output"}]}`; `cancel` answers `{"cancelled": [42]}` (run numbers); `pause-deploys`/`resume-deploys` answer `{"deploys_paused": true}` |
-| `202` | `recreate`/`rollback` queued a run: `{"run_id": N, "from_run": M}`, where `M` is the run number it redeploys. `env` and `limits` answer `202` when a change queued a recreate, `200` when there was nothing to apply |
+| `202` | `recreate`/`rollback` (and `restart` with zero-downtime deploys on) queued a run: `{"run_id": N, "from_run": M}`, where `M` is the run number it redeploys. `env` and `limits` answer `202` when a change queued a recreate, `200` when there was nothing to apply |
 | `400` | unknown operation |
 | `403` | the operation is turned off for this project |
 | `404` | unknown project, bad token, archived project, or a token in the URL when [header only](#header-only) is on (all look the same on purpose) |
