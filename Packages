@@ -1,23 +1,4 @@
 Package: ci-agent
-Version: 0.3.0-r255
-Architecture: amd64
-Maintainer: Mohammad Hoseinzadeh <hoseinzadeh.ashraf@gmail.com>
-Installed-Size: 19364
-Depends: adduser, curl, git
-Recommends: docker.io | docker-ce, nginx, tmux, openssh-server, openssh-client
-Filename: pool/ci-agent_0.3.0-r255_amd64.deb
-Size: 5725372
-MD5sum: 038dd6166b2678cc4bb7f15b74c66aaf
-SHA1: 7131b51728c4c37db252b0cef487663550ddd858
-SHA256: f5d2ed7c6311fb61d0a4adf1e5fbfeed623d9f29cc4695669d03d0bf7577cf8c
-Section: admin
-Priority: optional
-Description: Single-binary CI/CD agent for offline Docker Compose deployments
- Single-binary CI/CD agent for offline Ubuntu servers: receives git/ZIP
- webhooks, builds and deploys Docker Compose stacks behind host nginx, with an
- admin UI for runs, history, redeploys, Docker cleanup and server stats.
-
-Package: ci-agent
 Version: 0.3.0-r256
 Architecture: amd64
 Maintainer: Mohammad Hoseinzadeh <hoseinzadeh.ashraf@gmail.com>
@@ -181,6 +162,25 @@ Size: 5987272
 MD5sum: 414d29b012b0d02efa396a290638b08f
 SHA1: aba91b166c9ff6d3c05818f74dde7251d958b9da
 SHA256: 0c56ee15fd5e165c6d6c87f135cd3d8417d7abf48fe953ec2f68b243dd9793c8
+Section: admin
+Priority: optional
+Description: Single-binary CI/CD agent for offline Docker Compose deployments
+ Single-binary CI/CD agent for offline Ubuntu servers: receives git/ZIP
+ webhooks, builds and deploys Docker Compose stacks behind host nginx, with an
+ admin UI for runs, history, redeploys, Docker cleanup and server stats.
+
+Package: ci-agent
+Version: 0.3.0-r266
+Architecture: amd64
+Maintainer: Mohammad Hoseinzadeh <hoseinzadeh.ashraf@gmail.com>
+Installed-Size: 20468
+Depends: adduser, curl, git
+Recommends: docker.io | docker-ce, nginx, tmux, openssh-server, openssh-client
+Filename: pool/ci-agent_0.3.0-r266_amd64.deb
+Size: 5982128
+MD5sum: 733a4b0abc7cf8cfffb016729ff2a1fe
+SHA1: d0e454bc0cd92452cd43baabdcb0f60d4de12fe3
+SHA256: 374bb368ba078e2a0336057f4b7f2cf6593c8054d7c123430b2ef343c5559051
 Section: admin
 Priority: optional
 Description: Single-binary CI/CD agent for offline Docker Compose deployments
