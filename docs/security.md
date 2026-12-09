@@ -311,7 +311,8 @@ A [template](/docs/webhooks#template-api) key creates projects without an
 admin, so it is held to tighter rules than any other token:
 
 - It can create only Dockerfile projects built from an uploaded ZIP, in the
-  template's own category (network), with the template's caps, ops
+  template's own category (network) or, by default, a network of each
+  project's own, with the template's caps, ops
   operations, source lists and HTTPS only. A body with any other field (a
   volume, an image, a port) is refused.
 - Each project gets exactly one domain, `<label><suffix>`, and never one that

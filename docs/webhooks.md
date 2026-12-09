@@ -671,6 +671,7 @@ slug and a label for each project.
 |---|---|
 | **Domain suffix** | Each project gets **one** domain: the caller's label followed by the suffix. With `-origin.uat.example.com`, the label `people` gives `people-origin.uat.example.com`. |
 | **Category** | The projects' own [network](/docs/projects#categories--networking). They can't reach your other projects. `default` is not allowed. |
+| **Network** | **A network per project**, on by default: each project gets a network of its own, named after the category and its slug (category `autocloud`, slug `people`: `autocloud-people`), so two projects from the template can't reach each other either. Off: they all share the category's network and reach each other by hostname. |
 | **Dockerfile path**, **Container port** | Projects are always built from a Dockerfile inside an uploaded ZIP, never from a compose file, a git repository or an image. |
 | **Health path** | [Zero-downtime deploys](/docs/operations#zero-downtime-deploys) are on for every project; the new container must answer here first. |
 | **CPU cap**, **Memory cap** | The caps of a new project. |
@@ -684,6 +685,9 @@ slug and a label for each project.
 
 Every project a template creates also has:
 
+- with **A network per project**, a network no other project is on; an admin
+  can still add another project to it (a database, say) by giving that
+  project the same category;
 - its ports published on **127.0.0.1 only**, so the app is reachable through
   nginx alone (other projects' ports are open on every interface, see
   [Web exposure](/docs/projects#web-exposure));
@@ -713,7 +717,11 @@ running. The page shows when and from where the key was last used.
 The key goes in the `X-CiAgent-Token` header, never in a URL. An unknown
 template, a caller outside the source list, and a missing or wrong key all
 answer `404`. A right key over plain HTTP answers `403` when the template is
-HTTPS only.
+HTTPS only:
+
+```json
+{"error": "this template's API accepts calls over HTTPS only; call the https:// URL (the key crossed the network unencrypted: consider replacing it)"}
+```
 
 Treat the key like an admin password for these projects: whoever has it can
 run code in new containers on this server, within the template's limits. It
@@ -745,6 +753,7 @@ curl -X POST -H "X-CiAgent-Token: $TEMPLATE_KEY" \
   "archived": false,
   "domain": "people-origin.uat.example.com",
   "https": true,
+  "network": "ci-agent-shared-autocloud-people",
   "token_header": "X-CiAgent-Token",
   "webhook_zip": "https://ci.example.com/hooks/people/zip",
   "deploy_token": "…",
@@ -760,18 +769,20 @@ Hand `deploy_token` to the system that deploys code (it uploads each ZIP to
 A create is refused with:
 
 - `422` for a slug or label that isn't valid (a label is one DNS label:
-  lowercase letters, digits and dashes), or any field other than `slug`,
-  `label` and `name`;
+  lowercase letters, digits and dashes), any field other than `slug`,
+  `label` and `name`, or, with **A network per project**, a slug so long that
+  `<category>-<slug>` is over 64 characters;
 - `409` when the slug is taken, the domain is already served (by any project,
-  including through a wildcard domain or a default subdomain), or the template
-  is at its **Most projects**.
+  including through a wildcard domain or a default subdomain), the network
+  name is already a category of another project, or the template is at its
+  **Most projects**.
 
 The admin gets an email for every project a template creates (when email
 alerts are set up under **Settings**), and the audit log names the template.
 
 **Archive** stops and removes the project's containers, deletes its domain
-(so its site goes offline and the name is free again) and turns its webhooks
-off. Its images and data stay, so an admin can unarchive or delete it. A
+(so its site goes offline and the name is free again), removes its own
+network when no other project is on it, and turns its webhooks off. Its images and data stay, so an admin can unarchive or delete it. A
 running deploy makes it answer `409`. Only an admin can delete a project.
 
 A template's key can't see or change any project it didn't create: those

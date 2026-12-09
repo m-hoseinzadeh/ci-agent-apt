@@ -805,7 +805,8 @@ level can do** lists every API endpoint and the level it needs.
 
 Templates let another system create projects without an admin (see
 [Webhooks → Template API](/docs/webhooks#template-api)). The page lists each
-template with its domain pattern, category, how many projects it has out of
+template with its domain pattern, category (and whether each project gets a
+network of its own), how many projects it has out of
 its most, and whether it has a key. **New template** creates one: fill in the
 form and click **Create template**.
 
