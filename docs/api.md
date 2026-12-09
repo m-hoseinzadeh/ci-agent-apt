@@ -153,7 +153,8 @@ Good to know:
   run. Add `?archived=true` to include archived projects.
 - `GET /api/v1/projects/{slug}` — one project: git URL and branch, mode, ports
   (`http_port`, `container_port`, `primary_service`), services, domains, watch
-  paths, `catch_all`, `run_timeout_s`, `redeploy_every_hours`, health and last run. Operator and admin keys also get
+  paths, `catch_all`, `run_timeout_s`, `redeploy_every_hours`,
+  `publish_loopback`, `shared_env`, health and last run. Operator and admin keys also get
   `compose_inline`, `status_callback_url` and `status_callback_token_set`
   (`true`/`false` — the token itself is never returned).
 
@@ -280,10 +281,13 @@ queued `run`. A compose or dockerfile project needs a `git_url` to use
   restart and stop at once), `zero_downtime` (`true` or `false`: start the
   new container and move the traffic to it before the old one stops; see
   [Operations → Zero-downtime deploys](/docs/operations#zero-downtime-deploys))
-  and `health_path` (the path the new container must answer `2xx` on, such
-  as `/healthcheck`; `""` = any answer below 500). `git_url`,
-  `compose_inline`, `category`, the two `status_callback_*` fields and
-  `catch_all` need an admin key. Ports change with the
+  `health_path` (the path the new container must answer `2xx` on, such
+  as `/healthcheck`; `""` = any answer below 500), `publish_loopback`
+  (`true`: the ports ci-agent writes listen on 127.0.0.1 only, see
+  [Projects → Web exposure](/docs/projects#web-exposure)) and `shared_env`
+  (`false`: the Shared environment doesn't reach the project). `git_url`,
+  `compose_inline`, `category`, the two `status_callback_*` fields,
+  `catch_all`, `publish_loopback` and `shared_env` need an admin key. Ports change with the
   [port endpoints](#ports), resource limits with the
   [limit endpoint](#resource-limits), volumes with the
   [volume endpoints](#volumes), and domains with the [domain endpoints](#domains). The answer holds the updated `project` and a `note`: a

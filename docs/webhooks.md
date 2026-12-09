@@ -574,6 +574,8 @@ curl -X POST -H "X-CiAgent-Token: $OPS_TOKEN" \
   and never written to the audit log; the log says only that the token was
   rotated.
 - The `/git` and `/zip` token does not change.
+- A run that was queued or running when you rotated reports with the **new**
+  token, so your callback check needs only the token you hold now.
 
 ### Examples
 
@@ -674,6 +676,8 @@ slug and a label for each project.
 | **Network** | **A network per project**, on by default: each project gets a network of its own, named after the category and its slug (category `autocloud`, slug `people`: `autocloud-people`), so two projects from the template can't reach each other either. Off: they all share the category's network and reach each other by hostname. |
 | **Dockerfile path**, **Container port** | Projects are always built from a Dockerfile inside an uploaded ZIP, never from a compose file, a git repository or an image. |
 | **Health path** | [Zero-downtime deploys](/docs/operations#zero-downtime-deploys) are on for every project; the new container must answer here first. |
+| **Stop grace period (s)** | How long a project's container gets after `SIGTERM` to finish its work (a request, a queue message) before it is killed, when it is stopped or replaced. 30 seconds by default; 0 or blank = Docker's 10; at most 900. |
+| **Shared environment** | Off by default: the values of **Settings → Shared environment** don't reach these projects, which belong to someone else. Tick it to send them. |
 | **CPU cap**, **Memory cap** | The caps of a new project. |
 | **Most CPUs**, **Most memory** | The ceiling: the ops webhook's [`limits`](#resource-limits-limits) can't go past it, and can't remove the cap. |
 | **Ops operations** | The operations ticked on each project's [ops webhook](#ops-webhook). |
@@ -689,8 +693,7 @@ Every project a template creates also has:
   can still add another project to it (a database, say) by giving that
   project the same category;
 - its ports published on **127.0.0.1 only**, so the app is reachable through
-  nginx alone (other projects' ports are open on every interface, see
-  [Web exposure](/docs/projects#web-exposure));
+  nginx alone (see [Web exposure](/docs/projects#web-exposure));
 - no default subdomain or apex path;
 - [header-only](#header-only) webhooks;
 - **HTTPS** on its domain at once, when a certificate already covers it.
@@ -724,9 +727,16 @@ HTTPS only:
 ```
 
 Treat the key like an admin password for these projects: whoever has it can
-run code in new containers on this server, within the template's limits. It
-can't reach the host, your other projects or their networks, choose a
-domain outside the suffix, or change anything an admin set.
+run code in new containers on this server, within the template's limits. That
+code can't join your other projects' networks, choose a domain outside the
+suffix, or change anything an admin set. It **can** call any port that listens
+on every address of the server (another project's, or a service of the
+server itself), as any visitor from the internet can. It calls them from
+inside the server too, through its network's gateway, so a firewall rule
+that blocks the port from outside doesn't stop it. So publish your other
+projects' ports on **127.0.0.1 only** (their **Settings** tab → **Ports**),
+or put a password on them. See
+[Web exposure](/docs/projects#web-exposure).
 
 ### Endpoints
 

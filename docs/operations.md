@@ -52,7 +52,8 @@ request, a queue message) before Docker kills it. Docker's default is 10
 seconds. Set **Stop grace period (s)** in the **Resource limits** card on the
 **Settings** tab (up to 900), or `stop_grace_secs` through the API. It applies to
 every service on the next deploy or recreate, and to **Restart** and **Stop**
-right away.
+right away. A [template](/docs/webhooks#template-api) gives each project it
+creates its own grace period (30 seconds unless the admin changed it).
 
 By default a deploy replaces the running container in place, so the app is
 down for the moment between the old container stopping and the new one

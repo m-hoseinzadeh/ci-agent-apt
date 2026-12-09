@@ -249,8 +249,8 @@ services:
       - "127.0.0.1:8101:80"
 ```
 
-**Ports the agent writes for you are open on every network interface.** This
-covers:
+**Ports the agent writes for you are open on every network interface by
+default.** This covers:
 
 - Dockerfile and Image projects (the agent writes the whole compose file), and
 - ports you add on the **Ports** card of the **Settings** tab and attach to a
@@ -258,15 +258,19 @@ covers:
 
 These are written as `host:container` (for example `8101:80`), not
 `127.0.0.1:8101:80`. So other machines can reach the app on that port directly,
-not only through nginx. Projects created by a
-[template](/docs/webhooks#template-api) are the exception: their ports are
-written as `127.0.0.1:<port>:<container port>`. If your compose file already publishes a port, the agent
+not only through nginx, and so can the containers of every other project on
+this server (through their network's gateway), even ones on another network.
+To publish them on loopback instead, tick **Ports → Publish on 127.0.0.1 only**
+on the **Settings** tab (below the zero-downtime settings) and deploy or
+recreate. Domains and paths keep working, because nginx connects through
+`127.0.0.1`. Projects created by a [template](/docs/webhooks#template-api)
+always have it on. If your compose file already publishes a port, the agent
 does not add it a second time — so a loopback mapping you write yourself wins.
 
-To keep such a port private, block it **in front of** the server (a network or
-cloud firewall), or leave the port blank for an internal-only app (see
-*Categories & networking* below). Note that Docker writes its own firewall rules
-for published ports, so a UFW rule on the
+Otherwise, to keep such a port private, block it **in front of** the server (a
+network or cloud firewall), or leave the port blank for an internal-only app
+(see *Categories & networking* below). Note that Docker writes its own firewall
+rules for published ports, so a UFW rule on the
 [Firewall page](./ui.md) does **not** block them by default — see
 [Security](./security.md).
 
@@ -399,7 +403,10 @@ already running (for example another project in the same category).
   apply on each project's next deploy. See the [Admin UI guide](./ui.md).
   **Shared values reach every container**, including ones running an image an
   operator API key chose, so anyone with an operator key can read them. Don't
-  put secrets there that only admins should know.
+  put secrets there that only admins should know. To keep them out of one
+  project, untick **Shared environment** on its **Settings** tab (below the
+  zero-downtime settings); it applies on the next deploy. A template's
+  projects start with it off, unless the template says otherwise.
 - `CI_RUN_ID` and `CI_COMMIT_SHA` are provided during build and deploy.
 - **Env from the ops webhook** — in Image and Dockerfile projects, a system
   outside the server can set variables through the ops webhook's

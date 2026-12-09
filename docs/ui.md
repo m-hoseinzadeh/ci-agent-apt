@@ -334,7 +334,13 @@ Under each port you may also see:
   recreates start the new container, and move the traffic to it, before the
   old one stops (Image and Dockerfile projects); see
   [Operations](/docs/operations#zero-downtime-deploys). While a stand-in
-  container serves, a line under them says so.
+  container serves, a line under them says so. Below them, **Ports →
+  Publish on 127.0.0.1 only** makes the ports ci-agent writes (every port of
+  an Image or Dockerfile project, and the ports on the **Ports** card) listen
+  on loopback only, so they are reached through nginx alone; and **Shared
+  environment** (on by default) says whether the values of **Settings →
+  Shared environment** reach this project. Click **Save**; both apply on the
+  next deploy (see [Web exposure](/docs/projects#web-exposure)).
 - **Volumes** (Settings, every mode) — attach storage to a container. Pick a
   type — a **Named volume** (Docker-managed, survives redeploys) or a **Host
   path** (a bind mount to an absolute path on the server) — then give the
@@ -944,7 +950,8 @@ The Settings page collects everything you change from the UI:
   Stored encrypted; applied on each project's next deploy. Click **Save**. See
   [Projects](./projects.md). Every container gets these values, so an
   operator API key can read them by deploying an image of its choice: keep
-  admin-only secrets out of here.
+  admin-only secrets out of here. A project opts out on its **Settings** tab;
+  a template's projects are out unless the template says otherwise.
 - **Trusted proxies** — the address blocks of a CDN or load balancer in front
   of this server, one per line; click **Save**. ci-agent then believes the
   caller's address and scheme they report. Below the form, the page shows how

@@ -89,7 +89,7 @@ They are included in backups.
 | Setting | Where |
 |---|---|
 | **Parallel deploys**, **Redeployable runs / project**, **Auto-prune old images & build cache** | **Maintenance** card on the **Settings** page |
-| **Shared environment** — `KEY=VALUE` variables merged into every project's build and deploy (a per-project key of the same name wins) | **Settings** page. See [Projects](./projects.md) |
+| **Shared environment** — `KEY=VALUE` variables merged into every project's build and deploy (a per-project key of the same name wins; a project can opt out on its Settings tab) | **Settings** page. See [Projects](./projects.md) |
 | **Default subdomain** (`<slug>.<base>` URLs) | **Settings** page. See [Domains & TLS](./domains.md) |
 | **Failed-deployment email alerts** | **Settings** page. See [Operations](./operations.md) |
 | **Branding** (server name and logo) and **Two-factor authentication** devices | **Settings** page. See [Admin UI guide](./ui.md) |

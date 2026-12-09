@@ -320,6 +320,8 @@ admin, so it is held to tighter rules than any other token:
   subdomain). It never requests certificates.
 - Its projects publish their ports on 127.0.0.1 only, and their webhooks take
   tokens in a header only.
+- Its projects don't receive the Shared environment, unless the template
+  says so.
 - It can list and archive only the projects it created, and never delete one.
 - The key is stored as a hash, shown once, and checked against the template's
   source list and HTTPS only before anything else. Every project it creates
@@ -327,8 +329,10 @@ admin, so it is held to tighter rules than any other token:
 
 What a leaked template key can still do: run code of the attacker's choice in
 new containers on this server (up to **Most projects**, within the caps), on
-names under the template's suffix with a valid certificate. Revoke the key
-(Templates page) and archive what it created.
+names under the template's suffix with a valid certificate. That code can
+call every port that listens on all of the server's addresses, from inside
+(see *Ports on every address* below). Revoke the key (Templates page) and
+archive what it created.
 
 ## Accepted trade-offs (by design)
 
@@ -365,14 +369,27 @@ names under the template's suffix with a valid certificate. Revoke the key
   leaves the server. An operator API run sends no token, unless its URL is
   exactly the project's own Status callback URL; otherwise only an admin key's
   run sends the project's Callback token. The URL and token are stored with the run (the token
-  encrypted).
+  encrypted). An ops webhook run whose token `rotate` has since replaced
+  reports with the new ops token instead.
 
 - **Shared environment** values are encrypted at rest and never returned by
-  the API, but they are passed to every project's containers. An operator API
+  the API, but they are passed to the containers of every project that
+  receives them (all, unless a project's Settings tab turns it off; a
+  template's projects don't, unless the template says so). An operator API
   key may deploy an image-mode project with any image, and that image can
   print the values to its log. So treat Shared environment as readable by
   operator keys, and keep admin-only secrets out of it. See
   [API → Security notes](./api.md).
+- **Ports on every address.** A project's port published on every address
+  (the default) is open to the internet, because Docker's firewall rules come
+  before UFW, and to **every container on this server**: a container reaches
+  it through its network's gateway even when no network is shared. Projects
+  on separate networks can't call each other by name, but they can call each
+  other's published ports. Turn on **Ports → Publish on 127.0.0.1 only** on
+  a project's Settings tab (Image and Dockerfile projects, and the ports on
+  the Ports card), or write `127.0.0.1:<port>:<port>` in a compose file, for
+  any port that should be reached only through nginx. A template's projects
+  always publish on 127.0.0.1.
 - **Single-domain mode** puts path-routed projects on the admin panel's own
   domain, so their pages run with the panel's origin. A page from such a
   project can act as you, the signed-in admin, while you have it open: it can
