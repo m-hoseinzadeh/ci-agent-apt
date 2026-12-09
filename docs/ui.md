@@ -379,8 +379,12 @@ Under each port you may also see:
   [Webhooks](./webhooks.md).
 - **Repo webhook** (Deployments → **Webhooks**) — one webhook URL for every
   project that builds from this project's repository. **Create repo webhook**
-  makes it; the card then shows the URL, the projects it covers, and **Rotate
-  token** / **Delete**. See [Webhooks → Repo webhook](./webhooks.md).
+  makes it; the card then shows the URL (with the token, and without it for
+  the `X-CiAgent-Token` header), the token, the projects it covers, its
+  **Sources**, **Header only** and **HTTPS only** (click **Save repo webhook
+  access**; they are the same on every project of the repository), and
+  **Rotate token** / **Delete**. See
+  [Webhooks → Repo webhook](/docs/webhooks#repo-webhook-access).
 - **Status callback** (Settings) — **Status callback URL** and **Callback
   token**, saved with **Save callback**. The agent POSTs each status change of
   runs started by a webhook or the API to this URL, with the token in the

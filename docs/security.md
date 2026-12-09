@@ -127,7 +127,10 @@ A **repo webhook** (`/hooks/_repo/<id>/<token>/git`, see
 [Webhooks → Repo webhook](/docs/webhooks#repo-webhook)) has its own token too.
 Whoever has it can deploy **every** project on that repository, so guard it as
 closely as the deploy URLs. It cannot name what to build: a body with
-`git_url`, `branch`, `commit` or `callback_url` is refused with `422`. Only an
+`git_url`, `branch`, `commit` or `callback_url` is refused with `422`. It has
+its own source list, header-only and HTTPS-only switches, and it never
+deploys a project that the project's own source list or HTTPS-only switch
+would turn away. Only an
 admin can see it (on the **Deployments** tab, or with an admin API key). If it
 leaks, click **Rotate token** in the **Webhooks** card, or call
 `POST /api/v1/projects/{slug}/repo-webhook/rotate`.

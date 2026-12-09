@@ -74,7 +74,8 @@ curl -X POST https://ci.example.internal/hooks/my-app/git \
 Once every caller sends the token in a header (or signs its pushes), tick
 **Header only** in the **Webhooks** card. The `/git`, `/zip` and ops webhook URLs
 **with a token in them** then answer `404`, like a wrong token, so an old URL
-found in a log is worth nothing. The repo webhook is not affected. With an
+found in a log is worth nothing. The repo webhook has a switch of its own
+(see [Repo webhook access](#repo-webhook-access)). With an
 admin API key: `PATCH /api/v1/projects/{slug}/webhooks` with
 `{"header_only": true}` (see [API](/docs/api#admin-endpoints-admin-level)).
 
@@ -278,6 +279,41 @@ plain `GET` or `curl`) deploys every covered project on its own branch.
 
 **Rotate token** and **Delete** are in the same card. Rotating changes the URL;
 deleting stops it. The projects' own webhook URLs keep working either way.
+
+### Repo webhook access
+
+The repo webhook's token works like a project's: in the URL, in the
+`X-CiAgent-Token` header (with the URL `/hooks/_repo/<id>/git`), or as the
+secret the git server signs each push with. The card shows both URLs and the
+token. Below them, the repo webhook has the same three rules as a project's
+webhooks:
+
+- **Sources**: the addresses of your git server. A call from anywhere else
+  answers `404` before its token is checked. Blank = any address. See
+  [Source addresses](#source-addresses), and list a CDN in front of the
+  server under **Settings → Trusted proxies**.
+- **Header only**: the URL with the token in it answers `404`. See
+  [Header only](#header-only).
+- **HTTPS only**: a correct token that came over plain HTTP answers `403`.
+  See [HTTPS only](#https-only).
+
+Click **Save repo webhook access**. These rules belong to the repo webhook,
+so every project on the repository shows the same ones.
+
+Each covered project's own **Deploy webhook sources** and **HTTPS only** still
+apply to it: the repo webhook can't deploy a project that its own `/git`
+webhook would turn away. Such a project is left out, and the answer says why:
+
+```json
+{"projects": [
+  {"project": "wallet", "run_id": 812},
+  {"project": "billing", "refused": "this project's webhooks accept calls over HTTPS only"}
+]}
+```
+
+With an admin API key: `PATCH /api/v1/projects/{slug}/repo-webhook` with
+`"header_only"`, `"https_only"` and `"sources"` (see
+[API](/docs/api#admin-endpoints-admin-level)).
 
 ## ZIP endpoint
 

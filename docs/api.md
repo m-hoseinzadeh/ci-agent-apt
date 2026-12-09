@@ -482,10 +482,20 @@ with 422 and no run is started. Any key level may send it. The
   of the project's repository. The answer has `repo` (the repository, like
   `github.com/o/app`), `webhook_git` (the URL, or `null` when there is none)
   and `projects` (the slugs of every unarchived project on that repository).
-  The URL deploys all of those projects, so this needs an admin key too.
+  It also has `webhook_git_header` (the URL without the token, for the
+  `X-CiAgent-Token` header or signed pushes), `token`, and the access rules
+  `header_only`, `https_only` and `sources` (all off or empty when there is no
+  webhook). The URL deploys all of those projects, so this needs an admin key
+  too.
 - `POST /api/v1/projects/{slug}/repo-webhook` — create the repo webhook. The
   answer is 201 with the same fields. If the repository already has one, the
   answer is 200 and the URL stays the same, so calling it again is safe.
+- `PATCH /api/v1/projects/{slug}/repo-webhook` — set the repo webhook's
+  [access rules](/docs/webhooks#repo-webhook-access): `"header_only"` and
+  `"https_only"` (true or false) and `"sources"` (a list of addresses or
+  blocks; `[]` = any). Send only the fields to change. A bad address is a
+  422; 404 when the repository has no repo webhook. The answer has the same
+  fields as the `GET`.
 - `POST /api/v1/projects/{slug}/repo-webhook/rotate` — give the repo webhook a
   new URL. The old one stops working. 404 when the repository has none.
 - `DELETE /api/v1/projects/{slug}/repo-webhook` — delete the repo webhook.
