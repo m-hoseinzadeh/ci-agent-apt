@@ -116,6 +116,19 @@ admin can see it (on the **Deployments** tab, or with an admin API key). If it
 leaks, click **Rotate token** in the **Webhooks** card, or call
 `POST /api/v1/projects/{slug}/repo-webhook/rotate`.
 
+Every webhook also takes its token in a **header** instead of the URL
+(`X-CiAgent-Token`, GitLab's `X-Gitlab-Token`, or a GitHub/Gitea body
+signature that never sends the token at all; see
+[Webhooks → Token in a header](/docs/webhooks#token-in-a-header)). A token in a
+URL ends up in nginx access logs and anything else that logs request lines, so
+prefer the header. Once every caller has moved, tick **Header only** in the
+**Webhooks** card: the URLs with a token in them then answer `404`. The repo
+webhook keeps accepting its URL form.
+
+The agent's own status callbacks carry `X-CiAgent-Event: run-status`, and every
+webhook refuses a request with that header. So a `callback_url` pointed at a
+webhook can't make each status report start another run.
+
 The **automation API** (`/api/*`) only accepts **API keys** created on the
 **API keys** page. It answers nothing until a key exists.
 
@@ -161,6 +174,13 @@ clones) are encrypted at rest (XChaCha20-Poly1305, key file `0600`) and masked
 masked; give a secret a name that says so (`…_PASSWORD`, `…_TOKEN`, `…_KEY`) and
 it is masked at any length ([which values](/docs/projects#environment)). The admin panel itself shows env values in **cleartext**,
 so anyone logged in to the panel can read them.
+
+The agent also keeps, encrypted the same way, the env vars of each project's
+**last successful run**, so an automatic rollback can restore them (see
+[Operations](/docs/operations#deploys-health-gate-rollback)). Only that one
+copy is kept: when a newer run succeeds, the older copy is deleted. So after
+you replace a secret, the old value stays stored until the next successful
+deploy or recreate.
 
 ## Network exposure
 

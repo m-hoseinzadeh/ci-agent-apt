@@ -39,8 +39,20 @@ Every deploy works in this order:
    starting at the end of the wait. A container that exits with code `0` (a
    one-shot setup or migration job) is fine.
 4. **Rollback on failure** — the agent automatically redeploys the **last
-   successful run's snapshot** (clearly marked in the log). The rollback gets
-   its own time limit, so it can finish even if the run timed out.
+   successful run's snapshot** (clearly marked in the log), with the **env
+   vars that run deployed with**. So when a changed env value is what broke
+   the deploy, the rollback still comes up. Your saved env vars stay as they
+   are; the log says when they differ from what is running, and the next
+   deploy or recreate uses them again. The rollback gets its own time limit,
+   so it can finish even if the run timed out.
+
+**Stop grace period.** When a container is stopped, restarted or replaced, it
+gets `SIGTERM` and then some seconds to finish what it is doing (an HTTP
+request, a queue message) before Docker kills it. Docker's default is 10
+seconds. Set **Stop grace period (s)** in the **Resource limits** card on the
+**Settings** tab (up to 900), or `stop_grace_secs` through the API. It applies to
+every service on the next deploy or recreate, and to **Restart** and **Stop**
+right away.
 
 The brief stop-start window of the `recreate` strategy is an accepted
 trade-off on small servers.
@@ -62,19 +74,29 @@ default only the version that's live now is redeployable; raise it to keep more)
 
 *Recreate* (the **Recreate** button on the **Containers** card of the
 **Deployments** tab) is related but different: it rebuilds the containers from
-the last successful snapshot using the project's **current env vars and
-volumes**, so it's how you apply env/volume edits without a full rebuild.
+the last successful snapshot using the project's **current env vars,
+volumes, ports, resource limits, GPU access and category**, so it's how you
+apply those edits without a full rebuild. A redeploy of an older run uses the
+current settings the same way. If the agent can't apply them, the run
+**fails** and the running containers are left as they were.
 
 The agent also acts by itself when you save changed env vars or volumes:
 
 - Most projects get an automatic **recreate**.
-- **Dockerfile** projects with a **Git URL** get a full **rebuild** from git
-  instead (the message reads *rebuilding image with new build args*). This is
-  because env values can be baked into the image as build arguments (`ARG`).
+- **Dockerfile** projects deployed from git get a **rebuild** of the
+  **commit that is deployed now**, not the branch's newest commit, so saving
+  env vars never ships new code (the message reads *rebuilding the deployed
+  commit … with new build args*). This is because env values can be baked into
+  the image as build arguments (`ARG`). A Dockerfile project deployed from a
+  ZIP gets a recreate: its env vars apply, but build arguments wait for the
+  next deploy.
 - Nothing happens when the project has never deployed successfully — the next
   deploy uses the new values.
 
-These automatic runs are not reported to the status callback.
+When you save from the admin panel, these automatic runs are not reported to
+the status callback. When you save through the [API](/docs/api#environment-variables),
+the answer has the run's `run_id` and the run is reported, so a caller learns
+whether the containers took the change.
 
 ## Queueing
 

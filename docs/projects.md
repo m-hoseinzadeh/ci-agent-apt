@@ -435,9 +435,9 @@ discovered service:
   `deploy.resources.reservations.devices` block (driver `nvidia`, `count: all`).
   Select as many services as you need; the choice is per service.
 
-Both apply on the **next deploy**. For Image / Dockerfile projects a **Redeploy**
-or **Recreate** also applies them (the agent regenerates the compose override
-from the current settings).
+Both apply on the **next deploy**. A **Redeploy** or **Recreate** also applies
+them, in every mode (the agent regenerates the compose override from the
+current settings).
 
 An **operator** API key can set them too:
 `PATCH /api/v1/projects/{slug}/limits/{service}` with `cpus`, `memory_mb` and

@@ -265,7 +265,11 @@ Under each port you may also see:
   Projects with no source (Prebuilt image / Inline compose) show a **Deploy now**
   button instead.
 - **Webhooks** (Deployments) — the project's **Git** and **Zip** webhook URLs,
-  and a **Rotate token** button. See [Webhooks](./webhooks.md).
+  each with the token in it and without (send the token in the
+  `X-CiAgent-Token` header instead), the token itself, and a **Rotate token**
+  button. Tick **Header only** to make the URLs with a token in them answer
+  404; they are then hidden here. See
+  [Webhooks → Token in a header](/docs/webhooks#token-in-a-header).
 - **Ops webhook** (Deployments → **Webhooks**) — one URL to restart, stop,
   start, recreate or roll back the project from outside the server, with its
   own token. Tick the operations it may run and click **Save operations**
@@ -313,7 +317,10 @@ Under each port you may also see:
   exact setup commands, and a deploy that requests the GPU **fails early with the
   same guidance** instead of the opaque `could not select device driver "nvidia"`
   error. All of these take effect on the **next deploy** (or a **Redeploy** /
-  **Recreate**).
+  **Recreate**). Below the rows, **Stop grace period (s)** sets how long a
+  container gets after `SIGTERM` before it is killed when it is stopped,
+  restarted or replaced (blank = Docker's 10 seconds, at most 900); see
+  [Operations](/docs/operations#deploys-health-gate-rollback).
 - **Volumes** (Settings, every mode) — attach storage to a container. Pick a
   type — a **Named volume** (Docker-managed, survives redeploys) or a **Host
   path** (a bind mount to an absolute path on the server) — then give the

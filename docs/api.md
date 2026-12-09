@@ -274,7 +274,10 @@ queued `run`. A compose or dockerfile project needs a `git_url` to use
   clears them), `watch_paths` (`[]` clears them: every push deploys again),
   `catch_all` (`true` or `false`, see [Catch-all](#catch-all)),
   `redeploy_every_hours` (re-run the last successful deploy every N hours,
-  0–168; `0` = off). `git_url`,
+  0–168; `0` = off), `stop_grace_secs` (seconds a container gets between
+  `SIGTERM` and `SIGKILL` when it is stopped, restarted or replaced, 0–900;
+  `0` = Docker's default of 10; applies on the next deploy or recreate, and to
+  restart and stop at once). `git_url`,
   `compose_inline`, `category`, the two `status_callback_*` fields and
   `catch_all` need an admin key. Ports change with the
   [port endpoints](#ports), resource limits with the
@@ -305,8 +308,12 @@ queued `run`. A compose or dockerfile project needs a `git_url` to use
   | `gpu` | `true` gives the service the host's GPU (like `--gpus all`). The host needs the NVIDIA Container Toolkit, or the deploy fails. |
 
   `{service}` is a service name from `GET .../limits` (`app` for dockerfile and
-  image projects). The caps take effect on the **next deploy**. The answer has
-  the saved `limit` and a `note`.
+  image projects). The caps take effect on the **next deploy**, or right away
+  with `?apply=true`: when the caps changed, a recreate applies them. That run
+  is reported to the status callback, or to a `callback_url` field you send
+  with the change (`https://`; needs `?apply=true`). The answer has the saved
+  `limit`, `run_id` (the recreate, or `null` when nothing changed, nothing is
+  deployed yet or `apply` is off), `applied` and a `note`.
 
 ```bash
 curl -X PATCH -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json' \
@@ -323,6 +330,9 @@ disk).
   `{"env": {"KEY": "value"}}`.
 - `PATCH /api/v1/projects/{slug}/env` — change some variables:
   `{"set": {"KEY": "value"}, "unset": ["OLD_KEY"]}`.
+
+Both also take a `callback_url` field: the run that applies the change reports
+there (see below).
 
 Names use letters, digits and `_` and don't start with a digit. Values can't
 contain line breaks and can't be exactly `*****` (the admin panel uses that as
@@ -347,13 +357,19 @@ names above. It may still send
 back a value an admin already set, unchanged, or remove it.
 
 If the values changed, ci-agent applies them to the running app (it recreates
-the containers, or rebuilds a Dockerfile project). The answer's `applied` field
-is a short text that says what happened (or `null`). Add `?apply=false` to only
-save them; the next deploy uses them.
+the containers, or rebuilds a Dockerfile project's deployed commit, never a
+newer one). The answer has:
 
-The run that applies the change is **not** reported to the status callback,
-and the answer has no run id. To follow it, list the runs with
-`GET /api/v1/projects/{slug}/runs?limit=1`.
+- `run_id`: the run that applies the change. `null` when the values didn't
+  change (sending the same set again starts nothing), nothing is deployed yet,
+  or you added `?apply=false` (only save them; the next deploy uses them).
+- `applied`: a short text that says what happened, or `null`.
+- `env`: the variables now saved.
+
+That run is reported like an API deploy: to the `callback_url` you sent, else
+to the project's [status callback](/docs/webhooks#status-callback). So you
+learn whether the containers took the new values. The ops webhook's `status`
+also says it, with `env_pending`.
 
 ### Deploy
 
@@ -470,6 +486,14 @@ with 422 and no run is started. Any key level may send it. The
 
   Any project on the repository works as `{slug}`; they all share the one hook.
   A project with no **Git URL** gets 422.
+- `GET /api/v1/projects/{slug}/webhooks` — the project's webhook URLs in
+  [header form](/docs/webhooks#token-in-a-header) (`webhook_git`,
+  `webhook_zip`, `webhook_ops`), the tokens to send with them
+  (`webhook_token`, `ops_token`, in the `token_header`), `header_only`, and
+  `url_form`: the URLs with the token in them, or `null` when header only is on.
+- `PATCH /api/v1/projects/{slug}/webhooks` — `{"header_only": true}` makes the
+  `/git`, `/zip` and ops webhook URLs with a token in them answer 404;
+  `false` accepts them again. The answer has the same fields as the `GET`.
 - `GET /api/v1/projects/{slug}/ops-webhook` — the project's
   [ops webhook](/docs/webhooks#ops-webhook). The answer has `webhook_ops` (the
   URL; add `/restart`, `/rollback` and so on), `ops` (the operations it

@@ -2,39 +2,39 @@
 Hash: SHA512
 
 Architectures: amd64
-Date: Sun, 29 Nov 2026 09:52:34 +0000
+Date: Wed, 09 Dec 2026 07:35:11 +0000
 Label: ci-agent
 Origin: ci-agent
 Suite: stable
 MD5Sum:
- bb1e3aebc080691f68803849b038f2a9             8080 Packages
- 720ae5b4147445e9246eecb0681ab35f             1544 Packages.gz
- 0fd448bef4408f7ce1540995d7e4c13a              106 Release
+ cf84530dc1c885222e04d326178ecc39             8080 Packages
+ 8d5d1e5ecf02125abf0afea221084819             1550 Packages.gz
+ e41d1edb4d44c95c45ce5c55b825480c              106 Release
 SHA1:
- f5bff45ea4f3524c059bd8f5a14f716094af2bb9             8080 Packages
- 62d9fefb509fbe8915a8d701b1bc434df59d95b1             1544 Packages.gz
- 9a5e637116a6257196ac620535245b10beda8c09              106 Release
+ f600f61244b8b35d2fb9667f1502ca0ad40fbf59             8080 Packages
+ 22606a47970914b524e5d938b595fc8e352b0548             1550 Packages.gz
+ 510e52a0869873584dbd3d37428d53b815fa2af7              106 Release
 SHA256:
- ff36a2514fc94ca47a3cdd38e97b0b541c5eae685f810599b5f5eb22164c9029             8080 Packages
- 8b5b245984dc3751114f41fac3d8bfda3367f897845feba53b11e64fb4bed86e             1544 Packages.gz
- ab7dd38604a383307ddc41709b02c64eaf74d0376b49a28c1998e67035e206bd              106 Release
+ 7ed90a2d9e69f991a2c83145641274172b296d186c8d2883c4092834ea9341e4             8080 Packages
+ 529d0a2c7dd13f86e06cb6863687ae6c9154c75e135af4d25b14e48155fda1bc             1550 Packages.gz
+ 10a3efe5cae84041f650f9efd18f359bd5defb7b8d309713d10a179281cdaed5              106 Release
 SHA512:
- 10fd6cdefcb4759b3449247d4501dfd7cfa9ad874874b15207b5a7f47164d62d0ccbcd6ec0b19681ccc6e1c3bcd2d199b26a57636264229d010d5f45599f9692             8080 Packages
- ebe84da4540d6c788935d22aca4c47960d5dabaa336290ce0da23c6cc36da85feebe3256a522dc125e0a68e68d00dd8e2aa77c8f986835be9ac85485257d0a7d             1544 Packages.gz
- ae87d6b72531bab78e441f84f4c6cf89a7d1f311769ef6ffc8319c444899922f8fa5ca1e546ec9ee413240c2cc8f44aa9d2a071191f381e16fe98173ba982597              106 Release
+ 1a0c5b5dff6103eef4ac029f617a8f4a01ce6345b37b4533a7ae0eae1b1f7c36cb07e39c596af13377ab2c906f26df98be97e16584a1196fd0ee0b86e28e6216             8080 Packages
+ 191005db09873633f96a33e84685c83c238eb21467dd5e425fecb0cdc542750d0e6e3a1c39ddc11385a418673d761c915380cde70e183c7225a3b8acaa5837a3             1550 Packages.gz
+ 1f09653e1efc2bddab27a00be255da1d6c657a0e181e0539c369168fc17ce4770a69c49a0d2e7bd36ad58578d395500b0866959a74aac47c6528fea95d9aa235              106 Release
 -----BEGIN PGP SIGNATURE-----
 
-iQIzBAEBCgAdFiEEqA9zCc8mEz2+iOLsnFSJquhr8VkFAmsL9eIACgkQnFSJquhr
-8VlZ8BAAqeOuMQpuo4ERCrpoRBtMpa/jDCmdOC/nqGvdwcxT2ltFFuox1ksDB7+/
-BKs71OWfgtzpYjboyLt4MPnCS/M/ypaP6+rlHiY/SfsXGolMQzl3BtnZ0W4NIgRa
-lMCslUaL0VNqbLUOv5P4AmSIiMClcWQLC6SQO6nvGNtVFCQnl8PdghDb+wtZLrqR
-7vaNKu3fWPDcoZrPDnO5KCBJcFWc7U1z2roTGB+DOP9joFXOpzcmASS314wEdpRb
-k6PdIklHufbATcxXc8yWtUo1bpQUKphzLNNpyjOkstPipTUbKdO/PEICohg4410G
-tvO1VF+icrpqb2XecpF/TvY8vLwLBtDk82/sVSRhQD4IxY0ZZxajpSMi4PezJDXM
-fbFSSpwuVuKvXmvwDKsYrXFSNiH/gjDavu6qLPOo1cr1iy8brM8NDZ5mYamj8ujS
-CqKNuhFu1EMOTY23B18vZaU8q5MC2bXDouwZabfGCRICBZzFGGbJuDL2P6M9eFuO
-lCrf6HoFpwelULbaQIxKOZkqbmE+BZVfB49W63HpCZ0Q+dGGXRn1uUftdc79xdLl
-IZlR+dSf0s/FGTg8VpN2TeDvgXf8Jor3+dGzzT46oDxbUkQvLk5JbINigTePmySH
-San5+wnbdFjASxyN121wFq6RCBrbAfaDXfwQpNG3Szf472282e4=
-=kPKO
+iQIzBAEBCgAdFiEEqA9zCc8mEz2+iOLsnFSJquhr8VkFAmsZBK8ACgkQnFSJquhr
+8VkXqxAAgolOB65Wp5tcCN+tZ3m6qSCPiCCoPiVJfMbWKZa9Ku2lFY7Kl7krm1EV
+WqA5twsTcHCSVRysUXqe3+uACMXLCofWXeS7rg+vXGFP2e74SrU3bhCfGbIH3QoR
+o6OIcfOfhcQkvc27g3sTl3Jof/qxeGsZAHQikiiRdBJZYgKasJZ/PdwpLBsxiKhB
+mmlNN5rJju4R8tOIn4ENQmGiIGnSTyRvmwq9BnmusQi1sA8z4Bek2biRCOFUVKX7
+VLtZpy2IK0hYBbWbd31U/irgaqD50L4WOHW0TU5QtVUQnAPEXCcBykNgwMCySooc
+NSvtCPYAsCp2Il6HJFuPvOlpfcQwPK5EGnUPiJ4aCdLiiL/p7viec3tFELL4zCGC
+9KrtZIEPqtK3kzYxyz/6piCNlPFBEkEGDrP6uncip6S30adusKLwl5yFnuxI+KxW
+0Sikxoky91YJTcE27eIyJgZAqlZOTkdxnEUZuy25yj5ZNdHsB3kHp/cLnhctt0l2
+bLxJwIzd2ZIjsVuVkQAsZE2n94/4qIQcPBUQ4xunLKuRUnVGkTWRPi8P4KuVpvCo
+qk3/3+rd24DI7yc27woZI+fgvor6Jyk08e6GOrjipjWsbyfP/4rA7K0qN7cHS8ZW
+z7lmtptgG3G1uEeLRdLJu4Tb4ExXgbVlxlYfIkDGT63sEy78GX8=
+=/juL
 -----END PGP SIGNATURE-----

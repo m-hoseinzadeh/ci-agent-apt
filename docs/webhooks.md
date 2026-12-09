@@ -32,6 +32,52 @@ immediately.
 A third URL, the [ops webhook](#ops-webhook), restarts, recreates or rolls
 back the project instead of deploying new code. It has its own token.
 
+## Token in a header
+
+A token in a URL ends up in places you don't control: nginx access logs, proxy
+logs, browser history, anything that logs request lines. So every webhook also
+works **without the token in the URL**. Leave the `<token>` part out, and send
+the token in a header instead:
+
+```
+GET|POST /hooks/<slug>/git             X-CiAgent-Token: <token>
+GET|POST /hooks/<slug>/zip             X-CiAgent-Token: <token>
+POST     /hooks/<slug>/ops/<operation> X-CiAgent-Token: <ops-token>
+POST     /hooks/_repo/<id>/git         X-CiAgent-Token: <repo token>
+```
+
+The **Webhooks** card shows both forms and the tokens. Git servers can use their
+own way of sending a secret instead, so you never paste the token into a URL:
+
+| Git server | Webhook setting | Put there |
+|---|---|---|
+| **GitHub** | **Secret** | the token. GitHub signs each request body with it (`X-Hub-Signature-256`), so the token itself is never sent |
+| **Gitea** / **Forgejo** / **Gogs** | **Secret** | the token. Signed the same way (`X-Gitea-Signature`, `X-Gogs-Signature`) |
+| **GitLab** | **Secret token** | the token. GitLab sends it in `X-Gitlab-Token` |
+
+This works for the `/git` URL and the [repo webhook](#repo-webhook). The `/zip`
+URL takes the `X-CiAgent-Token` or `X-Gitlab-Token` header only, because the
+agent checks the token before it reads (and stores) an uploaded ZIP.
+
+On the header form, a request must carry at least one of these, and **every**
+one it carries must be right: a good token next to a bad signature is refused.
+A request to a URL that has the token in it ignores these headers, so a git
+server you gave some other "secret" earlier keeps working.
+
+```bash
+curl -X POST https://ci.example.internal/hooks/my-app/git \
+  -H "X-CiAgent-Token: $TOKEN"
+```
+
+### Header only
+
+Once every caller sends the token in a header (or signs its pushes), tick
+**Header only** in the **Webhooks** card. The `/git`, `/zip` and ops webhook URLs
+**with a token in them** then answer `404`, like a wrong token, so an old URL
+found in a log is worth nothing. The repo webhook is not affected. With an
+admin API key: `PATCH /api/v1/projects/{slug}/webhooks` with
+`{"header_only": true}` (see [API](/docs/api#admin-endpoints-admin-level)).
+
 ## Git endpoint
 
 Body is optional JSON:
@@ -273,6 +319,14 @@ POST    /hooks/<slug>/<ops-token>/ops/<operation>
 GET     /hooks/<slug>/<ops-token>/ops/status      (status is the only GET)
 ```
 
+or, better, with the ops token in the `X-CiAgent-Token` header
+([why](#token-in-a-header)):
+
+```
+POST    /hooks/<slug>/ops/<operation>
+GET     /hooks/<slug>/ops/status
+```
+
 You find the URL on the project's **Deployments** tab, in the **Webhooks**
 card, under **Ops webhook**. It ends in `/restart`; put the operation you want
 in its place.
@@ -285,7 +339,7 @@ in its place.
 
 | Operation | What it does | On by default |
 |---|---|---|
-| `status` | the containers and their state, the last run, the last successful run, runs still queued or running, and whether deploys are paused | yes |
+| `status` | the containers and their state, the last run, the last successful run, runs still queued or running, whether deploys are paused, whether the containers run the saved env, and the resource limits | yes |
 | `restart` | restart every container of the project | yes |
 | `stop` | stop every container. The site goes offline | **no** |
 | `start` | start the stopped containers again | no |
@@ -354,9 +408,27 @@ curl -X POST $OPS/recreate -d '{"force": true}'  # even while deploys are paused
   "last_run": {"run_id": 812, "number": 42, "status": "success", "trigger": "webhook_git",
                "commit_sha": "9f8e7d6c…", "queued_at": "…", "finished_at": "…"},
   "last_success": {"run_id": 812, "number": 42, "…": "…"},
-  "active_runs": []
+  "active_runs": [],
+  "env_revision": 7,
+  "running_env_revision": 7,
+  "env_pending": false,
+  "limits": [{"service": "web", "cpus": 0.5, "memory_mb": 1024, "gpu": false}]
 }
 ```
+
+- `env_revision` goes up by one each time the env the containers get changes:
+  the project's own env vars, or the shared environment in Settings.
+- `running_env_revision` is the revision the running containers were started
+  with: that of the last successful run. An automatic
+  [rollback](/docs/operations#deploys-health-gate-rollback) restores that
+  run's env too, so it stays true after one.
+- `env_pending` is `true` while a saved change hasn't reached the containers
+  yet (for example its recreate is still queued). Both are `null` until a run
+  deployed by this version of the agent succeeds.
+- `limits` lists each service's CPU (cores) and memory (MB) caps as saved;
+  `null` means no cap. They apply on the next deploy or recreate.
+
+`status` never shows env names or values.
 
 When docker does not answer, `containers` is `null` and `containers_error`
 says so; the details are in the ci-agent log. The run fields are still filled
@@ -370,10 +442,10 @@ in.
 | `202` | `recreate`/`rollback` queued a run: `{"run_id": N, "from_run": M}`, where `M` is the run number it redeploys |
 | `400` | unknown operation |
 | `403` | the operation is turned off for this project |
-| `404` | unknown project, bad token, or archived project (all look the same on purpose) |
+| `404` | unknown project, bad token, archived project, or a token in the URL when [header only](#header-only) is on (all look the same on purpose) |
 | `405` | a GET of an operation that changes something; send a POST |
 | `413` | the body is over 64 KB |
-| `409` | nothing to act on: no containers yet, nothing deployed, no earlier deploy, or deploys paused without `force` |
+| `409` | nothing to act on: no containers yet, nothing deployed, no earlier deploy, or deploys paused without `force`; or the request is one of the agent's own [status callbacks](#what-the-agent-sends) |
 | `422` | a bad parameter (unknown `service`, a `run` that is not a number, bad JSON) |
 | `500` | a container operation failed (the body lists which one), or the agent could not do the work; see the ci-agent log |
 
@@ -395,7 +467,8 @@ has [its own](#ops-responses).
 | Code | Meaning |
 |---|---|
 | `202` | accepted; body `{"run_id": N}` — or `{"skipped": "<reason>"}` when the event/branch filter, watch paths, a repeated delivery or a deploy pause dropped it — or `{"checking": "<what>"}` when a [missed-push check](#missed-pushes) decides in the background. The [repo webhook](#repo-webhook) answers `{"projects": [...]}` with one of these per project |
-| `404` | unknown project or repo webhook, bad token, **or** archived project (all look the same on purpose) |
+| `404` | unknown project or repo webhook, bad token or signature, archived project, **or** a token in the URL when [header only](#header-only) is on (all look the same on purpose) |
+| `409` | the request is one of the agent's own [status callbacks](#what-the-agent-sends): a `callback_url` points at a webhook |
 | `413` | request body too large (the webhook body cap is 1 MiB; an uploaded ZIP may be up to `zip_max_bytes`) |
 | `422` | body present but unusable (bad JSON, missing `zip_url`, empty ZIP upload, no git URL anywhere, invalid `callback_url`); the body says why, and no run is started |
 | `500` | the agent could not queue the run; see the ci-agent log |
@@ -423,15 +496,15 @@ Only runs that a caller **requested and got a `run_id` for**:
 
 - runs started by the `/git` or `/zip` webhook URL,
 - `recreate` and `rollback` runs started by the [ops webhook](#ops-webhook), and
-- runs started through the [API](./api.md) (deploy, redeploy, recreate, or
-  create with `deploy: true`).
+- runs started through the [API](./api.md) (deploy, redeploy, recreate,
+  create with `deploy: true`, an env change, or a resource-limit change with
+  `?apply=true`).
 
 These runs are **not** reported — nobody outside is waiting for them:
 
-- runs you start from the admin panel;
-- runs started by **Auto-redeploy every (hours)**;
-- runs started by an env change, in the panel or through the API
-  (`PUT`/`PATCH /api/v1/projects/{slug}/env`).
+- runs you start from the admin panel, including the ones an env change in
+  the panel starts;
+- runs started by **Auto-redeploy every (hours)**.
 
 There are two ways to say where the reports go:
 
@@ -505,8 +578,13 @@ The run's page and the API show which URL a run reports to (see below).
 curl -X POST "<your callback URL>" \
   -H "Content-Type: application/json" \
   -H "X-CiAgent-Token: <your token>" \
+  -H "X-CiAgent-Event: run-status" \
   -d '{"status": "failed", "run_id": 123, "error": "build failed: …"}'
 ```
+
+`X-CiAgent-Event` marks the request as a status report. Every webhook of every
+ci-agent refuses a request with it (`409`), so a callback URL pointed at a
+webhook by mistake can't start a new run with each report.
 
 A successful run sends:
 
