@@ -107,6 +107,17 @@ Anything that changes the project needs a POST, so a link preview or crawler
 that opens the URL cannot restart it. It never returns logs, env values or the
 source URL. Rotate it apart from the deploy token.
 
+Its `env` and `limits` operations are off by default too. `env` changes the
+app's environment, which is close to controlling the app: a caller can point
+a connection string elsewhere, or set a proxy the app then sends its own
+credentials through. What it can't do is reach past the app. The values sit in
+a layer of their own that `docker compose` never interpolates, so they can't
+change a mount, a port or a privilege of the deploy; they are never build
+arguments; names that steer the server's tools are refused; Compose projects
+refuse `env` entirely; and nothing the ops webhook answers contains a value.
+Keep the project in a [category](./projects.md) of its own if a taken-over
+app must not reach other projects on the shared network.
+
 A **repo webhook** (`/hooks/_repo/<id>/<token>/git`, see
 [Webhooks → Repo webhook](/docs/webhooks#repo-webhook)) has its own token too.
 Whoever has it can deploy **every** project on that repository, so guard it as

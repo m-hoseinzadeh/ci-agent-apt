@@ -204,6 +204,8 @@ own button:
 - the edit form (**Name**, **Category**, **Git URL**, **Branch**, **Working
   directory**, **Build from**, the mode's path or image, **Compose file**, **Run
   timeout (s)**, **Env vars**) — click **Save**;
+- **Env from ops webhook** (only when the ops webhook's `env` operation has set
+  some) — read-only; **Clear** empties it and recreates the containers;
 - **Auto-redeploy every (hours)** — click **Save schedule**;
 - **Watch paths** — click **Save watch paths**;
 - **Status callback URL** and **Callback token** — click **Save callback**;
@@ -274,7 +276,8 @@ Under each port you may also see:
   start, recreate or roll back the project from outside the server, with its
   own token. Tick the operations it may run and click **Save operations**
   (`status`, `restart`, `recreate` and `rollback` are on for a new project).
-  **Rotate token** changes only this URL. See
+  `env` and `limits` (off by default) let a system outside set the app's
+  environment and resource caps. **Rotate token** changes only this URL. See
   [Webhooks → Ops webhook](/docs/webhooks#ops-webhook).
 - **Run history** (Deployments) — each row shows the **run number** (counted per
   project from `#1`) and its trigger, the status, the commit message + short hash

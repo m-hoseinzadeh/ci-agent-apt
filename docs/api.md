@@ -325,7 +325,10 @@ curl -X PATCH -H "Authorization: Bearer $KEY" -H 'Content-Type: application/json
 Values are shown and stored in **cleartext** in the API (they are encrypted on
 disk).
 
-- `GET /api/v1/projects/{slug}/env` — all variables.
+- `GET /api/v1/projects/{slug}/env` — all variables, in `env`, and in
+  `ops_env` the ones set through the ops webhook's
+  [`env` operation](/docs/webhooks#set-the-apps-environment-env). Those are
+  read-only here and win over `env` in the containers.
 - `PUT /api/v1/projects/{slug}/env` — replace all variables:
   `{"env": {"KEY": "value"}}`.
 - `PATCH /api/v1/projects/{slug}/env` — change some variables:

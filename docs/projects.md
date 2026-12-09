@@ -399,6 +399,12 @@ already running (for example another project in the same category).
   operator API key chose, so anyone with an operator key can read them. Don't
   put secrets there that only admins should know.
 - `CI_RUN_ID` and `CI_COMMIT_SHA` are provided during build and deploy.
+- **Env from the ops webhook** — in Image and Dockerfile projects, a system
+  outside the server can set variables through the ops webhook's
+  [`env` operation](/docs/webhooks#set-the-apps-environment-env). They are a
+  layer of their own, applied after (and winning over) the env vars above,
+  and shown read-only on the Settings tab with a **Clear** button. Compose
+  never interpolates them.
 
 ## Data
 

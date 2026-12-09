@@ -348,6 +348,8 @@ in its place.
 | `cancel` | cancel every queued or running run of the project | no |
 | `pause-deploys` | [pause](#paused-and-archived-projects) the `/git` and `/zip` webhooks | no |
 | `resume-deploys` | let them deploy again | no |
+| `env` | set the app's environment variables, then recreate. Image and Dockerfile projects only. See [below](#set-the-apps-environment-env) | no |
+| `limits` | set a service's CPU and memory caps, then recreate. See [below](#resource-limits-limits) | no |
 
 An operation that is turned off answers `403`. To change the list, tick the
 operations under **Ops webhook** and click **Save operations**. `stop` is off by
@@ -366,8 +368,9 @@ are sent.
 |---|---|---|
 | `service` | `restart`, `stop`, `start` | act on the containers of this compose service only, for example `web` |
 | `run` | `rollback`, `cancel` | a run number (the `#N` in the run list): roll back to that run, or cancel only that run |
-| `force` | `recreate`, `rollback` | `true` runs it even while deploys are paused |
-| `callback_url` | `recreate`, `rollback` | send that run's status reports here, as on the deploy webhooks (see [Per-run callback URL](#per-run-callback-url)) |
+| `service` | `limits` | the service to cap; may be left out when the project has one (`app` for Image and Dockerfile projects) |
+| `force` | `recreate`, `rollback`, `env`, `limits` | `true` runs it even while deploys are paused |
+| `callback_url` | `recreate`, `rollback`, `env`, `limits` | send that run's status reports here, as on the deploy webhooks (see [Per-run callback URL](#per-run-callback-url)) |
 
 **Which deploy does `rollback` pick?** The newest successful run that deployed
 something other than what runs now. Recreates of the current deploy are the
@@ -384,6 +387,78 @@ its images must still be on the server.
 
 The `commit_sha` of a recreate or rollback run is the commit it redeploys, so
 `status` always names the code that runs.
+
+### Set the app's environment (`env`)
+
+`env` lets a system outside the server keep the app's environment up to date,
+for example after it rotates a key, without an API key and without anyone
+copying values by hand.
+
+```bash
+curl -X POST https://ci.example.internal/hooks/my-app/ops/env \
+  -H "X-CiAgent-Token: $OPS_TOKEN" -H 'Content-Type: application/json' \
+  -d '{"set": {"QUEUE_URL": "https://…", "CONCURRENCY": "4"},
+       "unset": ["OLD_NAME"],
+       "callback_url": "https://autocloud.example/ci-agent"}'
+```
+
+- `set` adds or changes variables, `unset` removes them. Or send
+  `{"replace": {…}}` alone: the full set, and every name it leaves out is
+  removed. A caller that sends everything it manages after each change can
+  use `replace` and never track names.
+- Values are strings, without line breaks, up to 32 KB each; at most 1000
+  variables.
+- When something changed, the agent **recreates** the containers with the
+  new values and answers `202` with `{"changed": ["QUEUE_URL", …], "run_id": N}`.
+  The run reports to `callback_url` with the ops token in `X-CiAgent-Token`.
+  Nothing is ever rebuilt for it.
+- When nothing changed, it answers `200` with `{"changed": [], "run_id": null}`
+  and starts no run, so sending the same set again is safe. To retry a run
+  that failed, call `recreate`.
+- When nothing is deployed yet, it saves the values and answers `200` with
+  `"run_id": null`; the next deploy uses them.
+- The answer names the variables that changed, **never a value**. Nothing the
+  ops webhook answers, errors included, contains an env value.
+
+**A layer of its own.** These values are kept apart from the project's own
+env vars (the **Settings** tab shows them read-only, under **Env from ops
+webhook**, with a **Clear** button). The containers get the shared
+environment, then the project's env vars, then these, so a name set here wins.
+But `docker compose` never sees them under their own names, so they can't
+change `${VAR}` anywhere: not a mount path, a port or any other part of the
+deploy. They only become the app's environment. They are never build
+arguments either.
+
+**Only Image and Dockerfile projects.** In a Compose or Inline compose
+project, env reaches the containers only through the compose file, so `env`
+answers `409` there.
+
+**Names it refuses** (`422`, nothing changes): the names only an admin may set
+in the project's env because they steer the server's own tools (`PATH`,
+`LD_*`, `DOCKER_*`, `COMPOSE_*` and the rest; see
+[API → Environment variables](/docs/api#environment-variables)), and also
+`COMPOSE_PROFILES`, `CI_RUN_ID`, `CI_COMMIT_SHA` and names starting with
+`__CI_AGENT_OPS__`.
+
+> **What a leaked ops token can do with `env` on.** Change what the app
+> connects to, for example point a connection string at another server.
+> It cannot read a value back, deploy code, or reach the server or other
+> projects through the deploy. Keep `env` off unless a system needs it, send
+> the token in a header, and turn on [Header only](#header-only).
+
+### Resource limits (`limits`)
+
+```bash
+curl -X POST https://ci.example.internal/hooks/my-app/ops/limits \
+  -H "X-CiAgent-Token: $OPS_TOKEN" -d '{"cpus": 0.5, "memory_mb": 1024}'
+```
+
+Sets the CPU (cores) and memory (MB) caps of one service, like the
+**Resource limits** card. A field you leave out keeps its value; `null`
+removes that cap. Name the `service` when the project has more than one. GPU
+access stays an admin setting. When the caps changed, the agent recreates the
+containers and answers `202` with `{"limit": {…}, "run_id": N}`; otherwise
+`200` with `"run_id": null`. Works in every mode.
 
 ### Examples
 
@@ -439,14 +514,14 @@ in.
 | Code | Meaning |
 |---|---|
 | `200` | done. `restart`/`stop`/`start` answer `{"ok": true, "containers": [{"name", "service", "ok", "output"}]}`; `cancel` answers `{"cancelled": [42]}` (run numbers); `pause-deploys`/`resume-deploys` answer `{"deploys_paused": true}` |
-| `202` | `recreate`/`rollback` queued a run: `{"run_id": N, "from_run": M}`, where `M` is the run number it redeploys |
+| `202` | `recreate`/`rollback` queued a run: `{"run_id": N, "from_run": M}`, where `M` is the run number it redeploys. `env` and `limits` answer `202` when a change queued a recreate, `200` when there was nothing to apply |
 | `400` | unknown operation |
 | `403` | the operation is turned off for this project |
 | `404` | unknown project, bad token, archived project, or a token in the URL when [header only](#header-only) is on (all look the same on purpose) |
 | `405` | a GET of an operation that changes something; send a POST |
-| `413` | the body is over 64 KB |
-| `409` | nothing to act on: no containers yet, nothing deployed, no earlier deploy, or deploys paused without `force`; or the request is one of the agent's own [status callbacks](#what-the-agent-sends) |
-| `422` | a bad parameter (unknown `service`, a `run` that is not a number, bad JSON) |
+| `413` | the body is over 256 KB |
+| `409` | nothing to act on: no containers yet, nothing deployed, no earlier deploy, or deploys paused without `force`; `env` on a Compose or Inline compose project; or the request is one of the agent's own [status callbacks](#what-the-agent-sends) |
+| `422` | a bad parameter (unknown `service`, a `run` that is not a number, bad JSON, an unknown field, a refused env name, a bad cap) |
 | `500` | a container operation failed (the body lists which one), or the agent could not do the work; see the ci-agent log |
 
 Every error after the token check has a JSON body: `{"error": "<reason>"}`.
