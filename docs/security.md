@@ -254,6 +254,49 @@ server {
 - Set the admin password **immediately after first start**; the first-run
   setup page is open until then.
 
+## Trusted proxies
+
+nginx tells the agent the address it saw (`X-Real-IP`), the forwarding chain
+(`X-Forwarded-For`) and its own scheme. When callers reach nginx directly,
+that is the caller. Behind a CDN or load balancer, nginx sees the proxy's
+edge address instead, and the caller's address is only in `X-Forwarded-For`,
+which anyone can write.
+
+So the agent believes `X-Forwarded-For` only from the addresses listed under
+**Settings → Trusted proxies**. It walks the chain from the right: each
+trusted address hands over to the entry before it, and the first address
+that is not trusted is the caller. A caller who writes a fake chain only adds
+entries further left, which are never reached. With the list empty (the
+default), the caller is the address nginx saw, as before.
+
+The caller's address is used by:
+
+- the webhooks' [source lists](/docs/webhooks#source-addresses);
+- the login and 2FA throttles, so one client behind a CDN can't use up the
+  attempts of every other client of the same CDN edge;
+- the API key throttle and each key's "last used from".
+
+A request counts as **HTTPS on every leg**, for
+[HTTPS-only webhooks](/docs/webhooks#https-only), only when nginx itself
+ended TLS and, when the hop before nginx is a trusted proxy, that proxy says
+the caller used HTTPS too (its `X-Forwarded-Proto`, which the generated admin
+vhost passes on as `X-Original-Forwarded-Proto`). A call from the server
+itself always counts.
+
+The **Settings** page shows how the agent sees your own request (the address,
+the trusted proxies it came through, and whether it was HTTPS on every leg),
+so you can check a change at once.
+
+> **List only your own proxies.** Any address on the list can claim any
+> caller address. Take the blocks from your CDN's published list of edge
+> addresses and keep them up to date.
+
+This only changes what **ci-agent** believes. Your apps still see the CDN's
+address in nginx's `X-Real-IP`, unless you set up nginx's own real-IP module
+in the global nginx snippet on the **Host** page (`set_real_ip_from` and
+`real_ip_header X-Forwarded-For`). Both work together: the agent then sees
+the caller's address straight from nginx.
+
 ## Accepted trade-offs (by design)
 
 - The agent's user is in the `docker` group, which is root-equivalent on

@@ -78,6 +78,42 @@ found in a log is worth nothing. The repo webhook is not affected. With an
 admin API key: `PATCH /api/v1/projects/{slug}/webhooks` with
 `{"header_only": true}` (see [API](/docs/api#admin-endpoints-admin-level)).
 
+### Source addresses
+
+A webhook can also be limited to the addresses its callers use. In the
+**Webhooks** card, **Deploy webhook sources** covers the `/git` and `/zip`
+webhooks (for example your git server's addresses), and **Ops webhook
+sources** covers the ops webhook (for example the fixed outbound addresses of
+the system that restarts this project). Write one address or block per line,
+such as `203.0.113.7` or `198.51.100.0/24`. A call from anywhere else answers
+`404` before its token is even checked, so a leaked token is useless outside
+those addresses. Blank means any address. A call from the server itself
+counts as `127.0.0.1`.
+
+**Behind a CDN or load balancer**, nginx sees every call coming from the
+proxy, so list the proxy under **Settings → Trusted proxies** first.
+ci-agent then believes the caller's address the proxy reports (see
+[Security → Trusted proxies](/docs/security#trusted-proxies)). Until you
+do, a source list that names the real callers turns every call away.
+
+### HTTPS only
+
+Tick **HTTPS only** in the **Webhooks** card and the `/git`, `/zip` and ops
+webhooks refuse a correct token that came over plain HTTP, with `403` and a
+message that says so. That catches a caller set up with an `http://` URL. The
+token already crossed the network in the clear by then, so rotate it.
+
+"HTTPS" means every leg: the caller to nginx, and with a CDN in front, the
+caller to the CDN **and** the CDN to this server. A CDN in "flexible" mode,
+which reaches the server over plain HTTP, does not count; switch it to HTTPS
+towards the server, and list it under **Settings → Trusted proxies** so its
+report of the caller's scheme is believed. Calls from the server itself are
+always allowed.
+
+With an admin API key, `PATCH /api/v1/projects/{slug}/webhooks` takes
+`"sources"`, `"ops_sources"` (lists of strings; `[]` = any) and
+`"https_only"`.
+
 ## Git endpoint
 
 Body is optional JSON:
@@ -526,6 +562,7 @@ in.
 | `403` | the operation is turned off for this project |
 | `404` | unknown project, bad token, archived project, or a token in the URL when [header only](#header-only) is on (all look the same on purpose) |
 | `405` | a GET of an operation that changes something; send a POST |
+| `403` | the project's webhooks are [HTTPS only](#https-only) and this call came over plain HTTP |
 | `413` | the body is over 256 KB |
 | `409` | nothing to act on: no containers yet, nothing deployed, no earlier deploy, or deploys paused without `force`; `env` on a Compose or Inline compose project; or the request is one of the agent's own [status callbacks](#what-the-agent-sends) |
 | `422` | a bad parameter (unknown `service`, a `run` that is not a number, bad JSON, an unknown field, a refused env name, a bad cap) |

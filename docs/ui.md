@@ -269,7 +269,10 @@ Under each port you may also see:
 - **Webhooks** (Deployments) — the project's **Git** and **Zip** webhook URLs,
   each with the token in it and without (send the token in the
   `X-CiAgent-Token` header instead), the token itself, and a **Rotate token**
-  button. Tick **Header only** to make the URLs with a token in them answer
+  button. **Deploy webhook sources**, **Ops webhook sources** and **HTTPS
+  only** (click **Save webhook access**) limit the webhooks to callers from
+  certain addresses, and to calls made over HTTPS; see
+  [Webhooks](/docs/webhooks#source-addresses). Tick **Header only** to make the URLs with a token in them answer
   404; they are then hidden here. See
   [Webhooks → Token in a header](/docs/webhooks#token-in-a-header).
 - **Ops webhook** (Deployments → **Webhooks**) — one URL to restart, stop,
@@ -915,6 +918,12 @@ The Settings page collects everything you change from the UI:
   [Projects](./projects.md). Every container gets these values, so an
   operator API key can read them by deploying an image of its choice: keep
   admin-only secrets out of here.
+- **Trusted proxies** — the address blocks of a CDN or load balancer in front
+  of this server, one per line; click **Save**. ci-agent then believes the
+  caller's address and scheme they report. Below the form, the page shows how
+  ci-agent sees your own request: the address, the trusted proxies it came
+  through, and whether it was HTTPS on every leg. See
+  [Security → Trusted proxies](/docs/security#trusted-proxies).
 - **Default subdomain** — set a global **base domain** here; each project port
   can then be reached at `<slug>.<base>` (a subdomain, on by default) and/or
   `<base>/<slug>/` (an apex path, off by default), toggled per port in the

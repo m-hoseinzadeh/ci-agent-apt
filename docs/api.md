@@ -500,7 +500,14 @@ with 422 and no run is started. Any key level may send it. The
   `url_form`: the URLs with the token in them, or `null` when header only is on.
 - `PATCH /api/v1/projects/{slug}/webhooks` — `{"header_only": true}` makes the
   `/git`, `/zip` and ops webhook URLs with a token in them answer 404;
-  `false` accepts them again. The answer has the same fields as the `GET`.
+  `false` accepts them again. `"sources"` and `"ops_sources"` (lists of
+  addresses or blocks such as `["198.51.100.0/24"]`; `[]` = any address) limit
+  the `/git` and `/zip` webhooks and the ops webhook to callers from those
+  addresses ([Source addresses](/docs/webhooks#source-addresses)), and
+  `"https_only": true` makes them refuse a token that came over plain HTTP
+  ([HTTPS only](/docs/webhooks#https-only)). Send only the fields to change;
+  a bad address is a 422. The answer has the same fields as the `GET`, which
+  include `sources`, `ops_sources` and `https_only`.
 - `GET /api/v1/projects/{slug}/ops-webhook` — the project's
   [ops webhook](/docs/webhooks#ops-webhook). The answer has `webhook_ops` (the
   URL; add `/restart`, `/rollback` and so on), `ops` (the operations it
