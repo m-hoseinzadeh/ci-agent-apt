@@ -479,8 +479,10 @@ curl -X POST https://ci.example.internal/hooks/my-app/ops/env \
   `{"replace": {…}}` alone: the full set, and every name it leaves out is
   removed. A caller that sends everything it manages after each change can
   use `replace` and never track names.
-- Values are strings, without line breaks, up to 32 KB each; at most 1000
-  variables.
+- Values are strings of one line, up to 32 KB each; at most 1000 variables.
+  A value with a line break (CR or LF) or a NUL byte answers `422`, and
+  nothing in the request is applied. (In the env file a line break would start
+  a new variable, so it could set a name that is refused.)
 - When something changed, the agent **recreates** the containers with the
   new values and answers `202` with `{"changed": ["QUEUE_URL", …], "run_id": N}`.
   The run reports to `callback_url` with the ops token in `X-CiAgent-Token`.
