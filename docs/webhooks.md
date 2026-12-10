@@ -673,7 +673,7 @@ slug and a label for each project.
 |---|---|
 | **Domain suffix** | Each project gets **one** domain: the caller's label followed by the suffix. With `-origin.uat.example.com`, the label `people` gives `people-origin.uat.example.com`. |
 | **Category** | The projects' own [network](/docs/projects#categories--networking). They can't reach your other projects. `default` is not allowed. |
-| **Network** | **A network per project**, on by default: each project gets a network of its own, named after the category and its slug (category `autocloud`, slug `people`: `autocloud-people`), so two projects from the template can't reach each other either. Off: they all share the category's network and reach each other by hostname. |
+| **Network** | **A network per project**, on by default: each project gets a network of its own, named after the category and its slug (category `autocloud`, slug `people`: category `autocloud-people`, Docker network `ci-agent-shared-autocloud-people`), so two projects from the template can't reach each other either. Off: they all share the category's network and reach each other by hostname. |
 | **Dockerfile path**, **Container port** | Projects are always built from a Dockerfile inside an uploaded ZIP, never from a compose file, a git repository or an image. |
 | **Health path** | [Zero-downtime deploys](/docs/operations#zero-downtime-deploys) are on for every project; the new container must answer here first. |
 | **Stop grace period (s)** | How long a project's container gets after `SIGTERM` to finish its work (a request, a queue message) before it is killed, when it is stopped or replaced. 30 seconds by default; 0 or blank = Docker's 10; at most 900. |
@@ -750,6 +750,34 @@ All under `https://<admin domain>/hooks/_template/<name>`:
 | `GET /hooks/_template/<name>/projects/<slug>` | one of its projects |
 | `POST /hooks/_template/<name>/projects/<slug>/archive` | archive one of its projects |
 
+`GET /hooks/_template/<name>` answers the rules the admin set, so the other
+system can check them before it creates a project:
+
+```json
+{"template": {
+  "name": "autocloud-uat",
+  "mode": "dockerfile",
+  "dockerfile_path": "Dockerfile",
+  "container_port": 8080,
+  "health_path": "/healthcheck",
+  "domain_suffix": "-origin.uat.example.com",
+  "category": "autocloud",
+  "network": "own",
+  "stop_grace_secs": 30,
+  "shared_env": false,
+  "limits": {"cpus": "0.5", "memory_mb": 512},
+  "max_limits": {"cpus": "2", "memory_mb": 2048},
+  "ops": ["status", "restart", "env", "limits", "rotate"],
+  "https_only": true,
+  "allow_zip_url": false,
+  "max_projects": 20,
+  "active_projects": 3
+}, "projects": [ … ]}
+```
+
+`network` is `own` with **A network per project**, `shared` without it. A cap
+or ceiling that isn't set is `null`.
+
 ```sh
 curl -X POST -H "X-CiAgent-Token: $TEMPLATE_KEY" \
   -H 'content-type: application/json' -d '{"slug":"people","label":"people"}' \
@@ -786,6 +814,9 @@ A create is refused with:
   including through a wildcard domain or a default subdomain), the network
   name is already a category of another project, or the template is at its
   **Most projects**.
+
+Creates that arrive at the same time are handled one after another. So the
+**Most projects** limit holds, and each project gets a port of its own.
 
 The admin gets an email for every project a template creates (when email
 alerts are set up under **Settings**), and the audit log names the template.

@@ -824,7 +824,8 @@ A template's own page has:
 - **Projects** — the projects it created, with their domains; archived ones
   are marked.
 - **Rules** — the same form as **New template**. Click **Save**. Changes apply
-  to projects it creates from then on.
+  to projects it creates from then on. The ceiling (**Most CPUs**, **Most
+  memory**) and **ZIP URLs** also apply to its existing projects at once.
 - **Delete** — only when it has no projects left.
 
 ## Maintenance `/maintenance`
